@@ -36,6 +36,11 @@ class ConfiguracionSeeder extends Seeder
 
             // Notificaciones (SMS/WhatsApp modular)
             ['notificaciones_sms_activo', '0', 'booleano', 'Activar notificaciones SMS/WhatsApp (requiere configurar credenciales Twilio en .env)'],
+
+            // Horario laboral para restricción de acceso (recepcionista/farmacéutico)
+            ['horario_laboral_dias', '1,2,3,4,5,6', 'texto', 'Días permitidos para acceso de recepción/farmacia (0=Domingo...6=Sábado, separados por coma)'],
+            ['horario_laboral_inicio', '07:00', 'texto', 'Hora de inicio de jornada laboral'],
+            ['horario_laboral_fin', '19:00', 'texto', 'Hora de fin de jornada laboral'],
         ];
 
         foreach ($configuraciones as [$clave, $valor, $tipo, $descripcion]) {

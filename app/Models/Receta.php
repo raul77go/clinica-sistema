@@ -51,7 +51,7 @@ class Receta extends Model
     {
         $estados = $this->detalles()->pluck('estado');
 
-        if ($estados->every(fn ($e) => $e === 'entregado')) {
+        if ($estados->every(fn($e) => $e === 'entregado')) {
             $nuevo = 'completo';
         } elseif ($estados->contains('parcial') || $estados->contains('entregado')) {
             $nuevo = 'parcial';
@@ -70,6 +70,7 @@ class Receta extends Model
             'pendiente' => 'Pendiente',
             'parcial' => 'Entrega Parcial',
             'completo' => 'Completo',
+            'externo' => 'Retirado Externamente',
             default => $this->estado_despacho,
         };
     }

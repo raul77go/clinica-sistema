@@ -14,6 +14,27 @@ export default {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },
+            colors: {
+                primary: {
+                    50: '#eff6ff',
+                    100: '#dbeafe',
+                    200: '#bfdbfe',
+                    300: '#93c5fd',
+                    400: '#60a5fa',
+                    500: '#3b82f6',
+                    600: '#2563eb',
+                    700: '#1d4ed8',
+                    800: '#1e40af',
+                    900: '#1e3a8a',
+                },
+                clinic: {
+                    blue: '#3B82F6',
+                    sky: '#0EA5E9',
+                    green: '#10B981',
+                    softgreen: '#D1FAE5',
+                    gray: '#F3F4F6',
+                },
+            },
         },
     },
 
