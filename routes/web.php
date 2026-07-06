@@ -56,13 +56,8 @@ Route::middleware(['auth', 'role:administrador'])
 
         // Reportes
         Route::get('/reportes', [\App\Http\Controllers\Admin\ReporteController::class, 'index'])->name('reportes.index');
-        Route::get('/reportes/citas', [\App\Http\Controllers\Admin\ReporteController::class, 'citas'])->name('reportes.citas');
-        Route::get('/reportes/ingresos', [\App\Http\Controllers\Admin\ReporteController::class, 'ingresos'])->name('reportes.ingresos');
-        Route::get('/reportes/inventario', [\App\Http\Controllers\Admin\ReporteController::class, 'inventario'])->name('reportes.inventario');
-        Route::get('/reportes/productividad', [\App\Http\Controllers\Admin\ReporteController::class, 'productividad'])->name('reportes.productividad');
-        Route::get('/reportes/pacientes-nuevos', [\App\Http\Controllers\Admin\ReporteController::class, 'pacientesNuevos'])->name('reportes.pacientes-nuevos');
-        Route::get('/reportes/{tipo}/exportar-pdf', [\App\Http\Controllers\Admin\ReporteController::class, 'exportarPdf'])->name('reportes.exportar-pdf');
-        Route::get('/reportes/{tipo}/exportar-excel', [\App\Http\Controllers\Admin\ReporteController::class, 'exportarExcel'])->name('reportes.exportar-excel');
+        Route::get('/reportes/datos', [\App\Http\Controllers\Admin\ReporteController::class, 'datos'])->name('reportes.citas');
+        Route::get('/reportes/exportar-pdf', [\App\Http\Controllers\Admin\ReporteController::class, 'exportarPdf'])->name('reportes.exportar-pdf');
 
         // Auditoría
         Route::get('/auditoria', [\App\Http\Controllers\Admin\AuditoriaController::class, 'index'])->name('auditoria.index');
@@ -144,9 +139,8 @@ Route::middleware(['auth', 'role:medico'])
         Route::get('/medicamentos/buscar', [\App\Http\Controllers\Medico\RecetaController::class, 'buscarMedicamentos'])->name('medicamentos.buscar');
 
         // Disponibilidad propia
+        // Disponibilidad (solo lectura)
         Route::get('/disponibilidad', [\App\Http\Controllers\Medico\DisponibilidadController::class, 'index'])->name('disponibilidad.index');
-        Route::post('/disponibilidad', [\App\Http\Controllers\Medico\DisponibilidadController::class, 'store'])->name('disponibilidad.store');
-        Route::delete('/disponibilidad/{horario}', [\App\Http\Controllers\Medico\DisponibilidadController::class, 'destroy'])->name('disponibilidad.destroy');
     });
 
 /*

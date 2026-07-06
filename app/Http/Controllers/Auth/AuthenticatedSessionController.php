@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Illuminate\Validation\ValidationException;
+use App\Models\Auditoria;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -44,6 +45,7 @@ class AuthenticatedSessionController extends Controller
                 'email' => 'Tu acceso está restringido a tu horario laboral. Por favor, inicia sesión dentro del horario establecido por la clínica.',
             ]);
         }
+        Auditoria::registrar('login', 'auth', "Inicio de sesión: {$user->email}");
 
         return redirect()->intended(route('dashboard', absolute: false));
     }
@@ -87,6 +89,12 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        if (Auth::check()) {
+            /** @var \App\Models\User $user */
+            $user = Auth::user();
+            Auditoria::registrar('logout', 'auth', "Cierre de sesión: {$user->email}");
+        }
+        
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();

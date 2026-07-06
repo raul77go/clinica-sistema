@@ -9,6 +9,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
+@stack('scripts')
 <body class="font-sans antialiased bg-gray-50" x-data="{ sidebarOpen: false }">
     <div class="min-h-screen flex">
 
@@ -25,7 +26,8 @@
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
             class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-gray-200 flex flex-col transform transition-transform duration-200 md:translate-x-0 md:static md:flex"
         >
-            <div class="flex items-center justify-between gap-2 px-6 h-16 border-b border-gray-200">
+            {{-- Logo --}}
+            <div class="flex items-center justify-between gap-2 px-6 h-16 border-b border-gray-200 flex-shrink-0">
                 <div class="flex items-center gap-2 min-w-0">
                     <x-heroicon-o-heart class="w-7 h-7 text-clinic-blue flex-shrink-0" />
                     <span class="font-bold text-gray-800 text-lg truncate">
@@ -37,11 +39,13 @@
                 </button>
             </div>
 
-            <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+            {{-- Nav con scroll --}}
+            <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto min-h-0">
                 @include('layouts.partials.sidebar-' . auth()->user()->getRoleNames()->first())
             </nav>
 
-            <div class="p-3 border-t border-gray-200">
+            {{-- Usuario (siempre visible abajo) --}}
+            <div class="flex-shrink-0 p-3 border-t border-gray-200">
                 <div class="flex items-center gap-3 px-3 py-2 rounded-lg bg-gray-50">
                     <div class="w-9 h-9 rounded-full bg-clinic-blue text-white flex items-center justify-center font-semibold flex-shrink-0">
                         {{ substr(auth()->user()->name, 0, 1) }}
@@ -52,12 +56,14 @@
                     </div>
                 </div>
                 <div class="flex gap-2 mt-2">
-                    <a href="{{ route('profile.edit') }}" class="flex-1 text-center text-xs px-2 py-1.5 rounded-md bg-gray-100 hover:bg-gray-200 text-gray-700">
+                    <a href="{{ route('profile.edit') }}"
+                       class="flex-1 text-center text-xs px-2 py-1.5 rounded-md bg-gray-100 hover:bg-gray-200 text-gray-700 transition">
                         Perfil
                     </a>
                     <form method="POST" action="{{ route('logout') }}" class="flex-1">
                         @csrf
-                        <button type="submit" class="w-full text-xs px-2 py-1.5 rounded-md bg-red-50 hover:bg-red-100 text-red-600">
+                        <button type="submit"
+                                class="w-full text-xs px-2 py-1.5 rounded-md bg-red-50 hover:bg-red-100 text-red-600 transition">
                             Salir
                         </button>
                     </form>

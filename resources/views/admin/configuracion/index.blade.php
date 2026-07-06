@@ -21,7 +21,7 @@
                         <label class="block text-xs font-medium text-gray-500 mb-1">{{ $label }}</label>
                         <input type="text"
                                name="configuraciones[{{ $clave }}]"
-                               value="{{ Configuracion::obtener($clave) }}"
+                               value="{{ \App\Models\Configuracion::obtener($clave) }}"
                                class="w-full rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue" />
                     </div>
                 @endforeach
@@ -39,7 +39,7 @@
                     <div>
                         <label class="block text-xs font-medium text-gray-500 mb-1">{{ $label }}</label>
                         <textarea name="configuraciones[{{ $clave }}]" rows="3"
-                                  class="w-full rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue resize-none">{{ Configuracion::obtener($clave) }}</textarea>
+                                  class="w-full rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue resize-none">{{ \App\Models\Configuracion::obtener($clave) }}</textarea>
                     </div>
                 @endforeach
             </div>
@@ -58,19 +58,19 @@
                 <div>
                     <label class="block text-xs font-medium text-gray-500 mb-1">Hora de inicio</label>
                     <input type="time" name="configuraciones[horario_laboral_inicio]"
-                           value="{{ Configuracion::obtener('horario_laboral_inicio', '07:00') }}"
+                           value="{{ \App\Models\Configuracion::obtener('horario_laboral_inicio', '07:00') }}"
                            class="w-full rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue" />
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-gray-500 mb-1">Hora de fin</label>
                     <input type="time" name="configuraciones[horario_laboral_fin]"
-                           value="{{ Configuracion::obtener('horario_laboral_fin', '19:00') }}"
+                           value="{{ \App\Models\Configuracion::obtener('horario_laboral_fin', '19:00') }}"
                            class="w-full rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue" />
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-gray-500 mb-1">Días permitidos</label>
                     <input type="text" name="configuraciones[horario_laboral_dias]"
-                           value="{{ Configuracion::obtener('horario_laboral_dias', '1,2,3,4,5,6') }}"
+                           value="{{ \App\Models\Configuracion::obtener('horario_laboral_dias', '1,2,3,4,5,6') }}"
                            placeholder="0=Dom, 1=Lun ... 6=Sáb"
                            class="w-full rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue" />
                     <p class="text-xs text-gray-400 mt-1">Separados por coma. Ej: 1,2,3,4,5,6 (Lun-Sáb)</p>
@@ -90,7 +90,7 @@
                         Horas mínimas para cancelar/reprogramar
                     </label>
                     <input type="number" min="0" name="configuraciones[citas_horas_cancelacion_limite]"
-                           value="{{ Configuracion::obtener('citas_horas_cancelacion_limite', '24') }}"
+                           value="{{ \App\Models\Configuracion::obtener('citas_horas_cancelacion_limite', '24') }}"
                            class="w-full rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue" />
                     <p class="text-xs text-gray-400 mt-1">0 = sin límite de tiempo para cancelar</p>
                 </div>
@@ -99,7 +99,7 @@
                         Horas antes para enviar recordatorio
                     </label>
                     <input type="number" min="1" name="configuraciones[citas_recordatorio_horas_antes]"
-                           value="{{ Configuracion::obtener('citas_recordatorio_horas_antes', '24') }}"
+                           value="{{ \App\Models\Configuracion::obtener('citas_recordatorio_horas_antes', '24') }}"
                            class="w-full rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue" />
                 </div>
             </div>
@@ -115,26 +115,26 @@
                 <div>
                     <label class="block text-xs font-medium text-gray-500 mb-1">Banco</label>
                     <input type="text" name="configuraciones[qr_banco_nombre]"
-                           value="{{ Configuracion::obtener('qr_banco_nombre') }}"
+                           value="{{ \App\Models\Configuracion::obtener('qr_banco_nombre') }}"
                            class="w-full rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue" />
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-gray-500 mb-1">Titular de la cuenta</label>
                     <input type="text" name="configuraciones[qr_titular_cuenta]"
-                           value="{{ Configuracion::obtener('qr_titular_cuenta') }}"
+                           value="{{ \App\Models\Configuracion::obtener('qr_titular_cuenta') }}"
                            class="w-full rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue" />
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-gray-500 mb-1">Número de cuenta</label>
                     <input type="text" name="configuraciones[qr_numero_cuenta]"
-                           value="{{ Configuracion::obtener('qr_numero_cuenta') }}"
+                           value="{{ \App\Models\Configuracion::obtener('qr_numero_cuenta') }}"
                            class="w-full rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue" />
                 </div>
 
                 {{-- Imagen QR --}}
                 <div>
                     <label class="block text-xs font-medium text-gray-500 mb-1">Imagen QR de pago</label>
-                    @php $qrActual = Configuracion::obtener('qr_imagen'); @endphp
+                    @php $qrActual = \App\Models\Configuracion::obtener('qr_imagen'); @endphp
                     @if ($qrActual)
                         <div class="mb-2">
                             <img src="{{ asset('storage/'.$qrActual) }}"

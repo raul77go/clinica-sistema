@@ -13,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use App\Notifications\CitaConfirmada;
 
 class CitaController extends Controller
 {
@@ -47,7 +48,9 @@ class CitaController extends Controller
         $especialidades = Especialidad::activas()->orderBy('nombre')->get();
 
         return view('recepcion.citas.index', compact(
-            'citas', 'medicos', 'especialidades'
+            'citas',
+            'medicos',
+            'especialidades'
         ));
     }
 
@@ -146,6 +149,9 @@ class CitaController extends Controller
         }
 
         $cita->update(['estado' => 'confirmada']);
+        if ($cita->paciente->user) {
+            $cita->paciente->user->notify(new CitaConfirmada($cita->load(['especialidad', 'medico'])));
+        }
 
         Auditoria::registrar('confirmar', 'citas', "Cita #{$cita->id} confirmada por recepción");
 
@@ -190,7 +196,7 @@ class CitaController extends Controller
             ->where('especialidad_id', $request->especialidad_id)
             ->get(['id', 'nombres', 'apellidos']);
 
-        return response()->json($medicos->map(fn ($m) => [
+        return response()->json($medicos->map(fn($m) => [
             'id' => $m->id,
             'nombre' => $m->nombre_completo,
         ]));

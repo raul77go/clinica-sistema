@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use App\Notifications\RecetaEmitida;
 
 class ConsultaController extends Controller
 {
@@ -117,6 +118,13 @@ class ConsultaController extends Controller
 
         Auditoria::registrar('finalizar_consulta', 'consultas', "Consulta finalizada para cita #{$cita->id}");
 
+        $consulta->load('recetas.detalles.medicamento');
+        foreach ($consulta->recetas as $receta) {
+            if ($cita->paciente->user) {
+                $cita->paciente->user->notify(new RecetaEmitida($receta));
+            }
+        }
+        
         return redirect()->route('medico.agenda.index')
             ->with('success', 'Consulta finalizada correctamente.');
     }

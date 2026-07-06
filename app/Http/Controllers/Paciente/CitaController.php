@@ -13,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use App\Notifications\CitaConfirmada;
 
 class CitaController extends Controller
 {
@@ -106,6 +107,7 @@ class CitaController extends Controller
             'creado_por' => Auth::id(),
         ]);
 
+        Auth::user()->notify(new CitaConfirmada($cita->load(['especialidad', 'medico'])));
         Auditoria::registrar('crear', 'citas', "Cita #{$cita->id} solicitada por paciente {$paciente->nombre_completo}");
 
         return redirect()->route('paciente.citas.index')
