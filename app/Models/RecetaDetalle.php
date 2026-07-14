@@ -39,7 +39,7 @@ class RecetaDetalle extends Model
 
     public function medicamento()
     {
-        return $this->belongsTo(Medicamento::class);
+        return $this->belongsTo(MedicamentoCatalogo::class, 'medicamento_id');
     }
 
     public function detalleVentas()

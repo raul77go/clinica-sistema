@@ -124,7 +124,7 @@ class ConsultaController extends Controller
                 $cita->paciente->user->notify(new RecetaEmitida($receta));
             }
         }
-        
+
         return redirect()->route('medico.agenda.index')
             ->with('success', 'Consulta finalizada correctamente.');
     }
@@ -141,6 +141,22 @@ class ConsultaController extends Controller
         }
 
         $cita->update(['estado' => 'no_asistio']);
+
+        // Si tenía pago confirmado, convertirlo en crédito (válido 30 días)
+        $pagoConfirmado = $cita->pagos()->where('estado', 'pagado')->first();
+        if ($pagoConfirmado) {
+            $paciente = $cita->paciente;
+            $paciente->update([
+                'credito' => $paciente->credito + $pagoConfirmado->monto,
+                'credito_expira_en' => now()->addDays(30),
+            ]);
+
+            Auditoria::registrar(
+                'credito',
+                'citas',
+                "Crédito de Bs. {$pagoConfirmado->monto} asignado a paciente #{$paciente->id} por no-show en cita #{$cita->id}"
+            );
+        }
 
         Auditoria::registrar('no_asistio', 'citas', "Cita #{$cita->id} marcada como no asistió por el médico");
 

@@ -24,6 +24,8 @@ class Paciente extends Model
         'contacto_emergencia_nombre',
         'contacto_emergencia_telefono',
         'activo',
+        'credito',
+        'credito_expira_en',
     ];
 
     protected function casts(): array
@@ -31,7 +33,22 @@ class Paciente extends Model
         return [
             'fecha_nacimiento' => 'date',
             'activo' => 'boolean',
+            'credito' => 'decimal:2',
+            'credito_expira_en' => 'datetime',
         ];
+    }
+
+    public function getCreditoVigenteAttribute(): float
+    {
+        if (! $this->credito_expira_en || $this->credito_expira_en->isPast()) {
+            return 0;
+        }
+        return (float) $this->credito;
+    }
+
+    public function tieneCreditoVigente(): bool
+    {
+        return $this->credito_vigente > 0;
     }
 
     public function user()

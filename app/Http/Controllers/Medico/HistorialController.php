@@ -12,7 +12,10 @@ class HistorialController extends Controller
     public function show(Paciente $paciente): View
     {
         $historial = HistorialClinico::where('paciente_id', $paciente->id)
-            ->with(['consulta.cita.medico.especialidad', 'consulta.recetas.detalles.medicamento'])
+            ->with([
+                'consulta.cita.medico.especialidad',
+                'consulta.recetas.detalles.medicamento', // ← ya existe
+            ])
             ->ordenadoReciente()
             ->paginate(10);
 

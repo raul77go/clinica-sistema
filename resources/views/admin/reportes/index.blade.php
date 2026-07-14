@@ -15,9 +15,8 @@
     <div x-data="reportes()" x-init="init()">
 
         {{-- Panel de control --}}
-        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 mb-5">
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 mb-5">
             <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-
                 {{-- Módulo --}}
                 <div class="lg:col-span-1" x-data="{ abierto: false }">
                     <label class="block text-xs font-medium text-gray-500 mb-1">
@@ -143,12 +142,10 @@
 
                     </div>
                 </div>
-
-                {{-- Período rápido --}}
-                <div class="lg:col-span-1">
+                <div>
                     <label class="block text-xs font-medium text-gray-500 mb-1">Período rápido</label>
                     <select @change="aplicarPeriodo($event.target.value)"
-                        class="w-full rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue">
+                            class="w-full rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue">
                         <option value="">Personalizado</option>
                         <option value="hoy">Hoy</option>
                         <option value="semana">Esta semana</option>
@@ -158,115 +155,126 @@
                         <option value="anio">Este año</option>
                     </select>
                 </div>
-
-                {{-- Fecha desde --}}
                 <div>
                     <label class="block text-xs font-medium text-gray-500 mb-1">Desde</label>
                     <input type="date" x-model="desde"
-                        class="w-full rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue" />
+                           class="w-full rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue" />
                 </div>
-
-                {{-- Fecha hasta --}}
                 <div>
                     <label class="block text-xs font-medium text-gray-500 mb-1">Hasta</label>
                     <input type="date" x-model="hasta"
-                        class="w-full rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue" />
+                           class="w-full rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue" />
                 </div>
-
-                {{-- Agrupación --}}
                 <div>
                     <label class="block text-xs font-medium text-gray-500 mb-1">Agrupación</label>
                     <div class="flex gap-2">
                         <select x-model="agrupacion"
-                            class="flex-1 rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue">
+                                class="flex-1 rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue">
                             <option value="dia">Por día</option>
                             <option value="semana">Por semana</option>
                             <option value="mes">Por mes</option>
                             <option value="anio">Por año</option>
                         </select>
                         <button @click="cargarDatos()"
-                            class="px-4 py-2 rounded-lg bg-clinic-blue text-white text-sm font-medium hover:bg-blue-600 transition flex-shrink-0">
-                            <x-heroicon-o-arrow-path class="w-4 h-4" x-show="!cargando" />
+                                class="px-4 py-2 rounded-lg bg-clinic-blue text-white text-sm font-medium hover:bg-blue-600 transition flex-shrink-0">
+                            <span x-show="!cargando">↺</span>
                             <svg x-show="cargando" class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
-                                    stroke-width="4"></circle>
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
                             </svg>
                         </button>
                     </div>
                 </div>
             </div>
-
-            {{-- Acciones --}}
-            <div class="flex gap-2 mt-3 pt-3 border-t border-gray-100">
-                <a :href="`{{ route('admin.reportes.exportar-pdf', '') }}?modulo=${modulo}&desde=${desde}&hasta=${hasta}&agrupacion=${agrupacion}`"
-                    target="_blank"
-                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-medium hover:bg-red-100 transition">
-                    <x-heroicon-o-document-arrow-down class="w-4 h-4" />
-                    Exportar PDF
-                </a>
-            </div>
         </div>
 
-        {{-- Estado de carga --}}
-        <div x-show="cargando" class="text-center py-16">
+        {{-- Cargando --}}
+        <div x-show="cargando" class="text-center py-20">
             <svg class="animate-spin w-10 h-10 text-clinic-blue mx-auto mb-3" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
-                    stroke-width="4"></circle>
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
             </svg>
-            <p class="text-gray-400 text-sm">Cargando datos...</p>
+            <p class="text-gray-400 text-sm">Generando reporte...</p>
         </div>
 
-        {{-- Contenido dinámico --}}
-        <div x-show="!cargando && datos" x-cloak>
+        <div x-show="!cargando && datos" x-cloak class="space-y-5">
 
-            {{-- KPIs / Resumen --}}
-            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 mb-5">
+            {{-- KPIs en fila completa --}}
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                 <template x-for="(valor, clave) in datos?.resumen" :key="clave">
                     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-                        <p class="text-xs text-gray-400 capitalize mb-1" x-text="formatearClave(clave)"></p>
-                        <p class="text-xl font-bold text-gray-900" x-text="formatearValor(clave, valor)"></p>
+                        <p class="text-xs text-gray-400 mb-1" x-text="formatearClave(clave)"></p>
+                        <p class="text-2xl font-bold text-gray-900" x-text="formatearValor(clave, valor)"></p>
+                        <p class="text-xs mt-1" :class="colorKpi(clave, valor)" x-text="descripcionKpi(clave, valor)"></p>
                     </div>
                 </template>
             </div>
 
-            {{-- Gráficas principales --}}
-            <div class="grid lg:grid-cols-2 gap-5 mb-5">
-
-                {{-- Gráfica 1: Tendencia --}}
-                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5" x-show="datos?.tendencia">
-                    <h3 class="font-bold text-gray-800 mb-4" x-text="tituloGrafica('tendencia')"></h3>
-                    <canvas id="graficaTendencia" height="200"></canvas>
+            {{-- Gráfica 1: Tendencia — columna completa --}}
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6"
+                 x-show="datos?.tendencia">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="font-bold text-gray-800 text-lg" x-text="tituloGrafica('tendencia')"></h3>
+                        <p class="text-xs text-gray-400 mt-0.5" x-text="subtituloGrafica('tendencia')"></p>
+                    </div>
+                    <div class="flex gap-2" x-show="datos?.tendencia?.consultas !== undefined">
+                        <span class="flex items-center gap-1 text-xs text-gray-500">
+                            <span class="w-3 h-3 rounded-full bg-blue-500 inline-block"></span> Consultas
+                        </span>
+                        <span class="flex items-center gap-1 text-xs text-gray-500">
+                            <span class="w-3 h-3 rounded-full bg-green-500 inline-block"></span> Medicamentos
+                        </span>
+                    </div>
                 </div>
+                <canvas id="graficaTendencia" height="80"></canvas>
+            </div>
 
-                {{-- Gráfica 2: Distribución principal --}}
-                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5"
-                    x-show="datos?.por_estado || datos?.por_genero || datos?.por_tipo || datos?.distribucion">
-                    <h3 class="font-bold text-gray-800 mb-4" x-text="tituloGrafica('distribucion')"></h3>
-                    <canvas id="graficaDistribucion" height="200"></canvas>
+            {{-- Gráfica 2: Distribución — columna completa --}}
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6"
+                 x-show="datos?.por_estado || datos?.por_genero || datos?.por_tipo || datos?.distribucion">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="font-bold text-gray-800 text-lg" x-text="tituloGrafica('distribucion')"></h3>
+                        <p class="text-xs text-gray-400 mt-0.5" x-text="subtituloGrafica('distribucion')"></p>
+                    </div>
                 </div>
-
-                {{-- Gráfica 3: Por categoría (especialidad, médico, etc.) --}}
-                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5"
-                    x-show="datos?.por_especialidad || datos?.ranking_consultas || datos?.mas_vendidos || datos?.grafico">
-                    <h3 class="font-bold text-gray-800 mb-4" x-text="tituloGrafica('categoria')"></h3>
-                    <canvas id="graficaCategoria" height="200"></canvas>
-                </div>
-
-                {{-- Gráfica 4: Secundaria --}}
-                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5"
-                    x-show="datos?.por_medico || datos?.ranking_ingresos || datos?.por_edad || datos?.especialidades_retencion">
-                    <h3 class="font-bold text-gray-800 mb-4" x-text="tituloGrafica('secundaria')"></h3>
-                    <canvas id="graficaSecundaria" height="200"></canvas>
+                <div class="flex items-center justify-center">
+                    <div style="max-width: 400px; width: 100%;">
+                        <canvas id="graficaDistribucion" height="150"></canvas>
+                    </div>
                 </div>
             </div>
 
-            {{-- Tabla de detalle --}}
+            {{-- Gráfica 3: Por categoría — columna completa --}}
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6"
+                 x-show="datos?.por_especialidad || datos?.ranking_consultas || datos?.mas_vendidos || datos?.grafico">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="font-bold text-gray-800 text-lg" x-text="tituloGrafica('categoria')"></h3>
+                        <p class="text-xs text-gray-400 mt-0.5" x-text="subtituloGrafica('categoria')"></p>
+                    </div>
+                </div>
+                <canvas id="graficaCategoria" height="80"></canvas>
+            </div>
+
+            {{-- Gráfica 4: Secundaria — columna completa --}}
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6"
+                 x-show="datos?.por_medico || datos?.ranking_ingresos || datos?.por_edad || datos?.especialidades_retencion">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="font-bold text-gray-800 text-lg" x-text="tituloGrafica('secundaria')"></h3>
+                        <p class="text-xs text-gray-400 mt-0.5" x-text="subtituloGrafica('secundaria')"></p>
+                    </div>
+                </div>
+                <canvas id="graficaSecundaria" height="80"></canvas>
+            </div>
+
+            {{-- Tabla de detalle — columna completa --}}
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden"
-                x-show="datos?.medicos || datos?.stock_critico || datos?.por_vencer">
-                <div class="px-5 py-4 border-b border-gray-100">
-                    <h3 class="font-bold text-gray-800" x-text="tituloGrafica('tabla')"></h3>
+                 x-show="datos?.medicos || datos?.stock_critico || datos?.por_vencer">
+                <div class="px-6 py-4 border-b border-gray-100 bg-gray-50">
+                    <h3 class="font-bold text-gray-800 text-lg" x-text="tituloGrafica('tabla')"></h3>
                 </div>
 
                 {{-- Tabla médicos --}}
@@ -274,90 +282,113 @@
                     <table class="w-full text-sm">
                         <thead class="bg-gray-50 text-gray-500 text-left">
                             <tr>
-                                <th class="px-4 py-3 font-medium">Médico</th>
-                                <th class="px-4 py-3 font-medium">Especialidad</th>
-                                <th class="px-4 py-3 font-medium">Total citas</th>
-                                <th class="px-4 py-3 font-medium">Atendidas</th>
-                                <th class="px-4 py-3 font-medium">Tasa asistencia</th>
-                                <th class="px-4 py-3 font-medium">Ingresos</th>
-                                <th class="px-4 py-3 font-medium">Espera prom.</th>
+                                <th class="px-6 py-3 font-medium">Médico</th>
+                                <th class="px-6 py-3 font-medium">Especialidad</th>
+                                <th class="px-6 py-3 font-medium text-center">Total citas</th>
+                                <th class="px-6 py-3 font-medium text-center">Atendidas</th>
+                                <th class="px-6 py-3 font-medium text-center">Canceladas</th>
+                                <th class="px-6 py-3 font-medium text-center">No asistió</th>
+                                <th class="px-6 py-3 font-medium text-center">Tasa asistencia</th>
+                                <th class="px-6 py-3 font-medium text-right">Ingresos generados</th>
+                                <th class="px-6 py-3 font-medium text-center">Espera prom.</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
                             <template x-for="medico in datos?.medicos" :key="medico.nombre">
                                 <tr class="hover:bg-gray-50">
-                                    <td class="px-4 py-3 font-medium text-gray-800" x-text="medico.nombre"></td>
-                                    <td class="px-4 py-3 text-gray-500" x-text="medico.especialidad"></td>
-                                    <td class="px-4 py-3 text-gray-700" x-text="medico.total_citas"></td>
-                                    <td class="px-4 py-3 text-gray-700" x-text="medico.atendidas"></td>
-                                    <td class="px-4 py-3">
-                                        <span
-                                            :class="medico.tasa_asistencia >= 80 ? 'text-clinic-green' : (medico
-                                                .tasa_asistencia >= 60 ? 'text-amber-600' : 'text-red-500')"
-                                            class="font-bold" x-text="medico.tasa_asistencia + '%'"></span>
+                                    <td class="px-6 py-4 font-medium text-gray-800" x-text="medico.nombre"></td>
+                                    <td class="px-6 py-4 text-gray-500" x-text="medico.especialidad"></td>
+                                    <td class="px-6 py-4 text-center text-gray-700" x-text="medico.total_citas"></td>
+                                    <td class="px-6 py-4 text-center font-medium text-clinic-green" x-text="medico.atendidas"></td>
+                                    <td class="px-6 py-4 text-center text-red-500" x-text="medico.canceladas"></td>
+                                    <td class="px-6 py-4 text-center text-gray-400" x-text="medico.no_asistio"></td>
+                                    <td class="px-6 py-4 text-center">
+                                        <span :class="medico.tasa_asistencia >= 80 ? 'text-clinic-green bg-green-50' : (medico.tasa_asistencia >= 60 ? 'text-amber-600 bg-amber-50' : 'text-red-500 bg-red-50')"
+                                              class="px-2 py-1 rounded-full text-xs font-bold"
+                                              x-text="medico.tasa_asistencia + '%'"></span>
                                     </td>
-                                    <td class="px-4 py-3 font-bold text-gray-800"
+                                    <td class="px-6 py-4 text-right font-bold text-gray-800"
                                         x-text="'Bs. ' + medico.ingresos.toFixed(2)"></td>
-                                    <td class="px-4 py-3 text-gray-600"
+                                    <td class="px-6 py-4 text-center text-gray-500"
                                         x-text="medico.tiempo_promedio_espera + ' días'"></td>
                                 </tr>
                             </template>
                         </tbody>
+                        <tfoot x-show="datos?.medicos?.length > 1" class="bg-gray-50 font-bold text-sm">
+                            <tr>
+                                <td colspan="2" class="px-6 py-3 text-gray-600">TOTALES</td>
+                                <td class="px-6 py-3 text-center" x-text="datos?.medicos?.reduce((s,m) => s + m.total_citas, 0)"></td>
+                                <td class="px-6 py-3 text-center text-clinic-green" x-text="datos?.medicos?.reduce((s,m) => s + m.atendidas, 0)"></td>
+                                <td class="px-6 py-3 text-center text-red-500" x-text="datos?.medicos?.reduce((s,m) => s + m.canceladas, 0)"></td>
+                                <td class="px-6 py-3 text-center text-gray-400" x-text="datos?.medicos?.reduce((s,m) => s + m.no_asistio, 0)"></td>
+                                <td class="px-6 py-3 text-center">—</td>
+                                <td class="px-6 py-3 text-right text-clinic-blue"
+                                    x-text="'Bs. ' + datos?.medicos?.reduce((s,m) => s + m.ingresos, 0).toFixed(2)"></td>
+                                <td class="px-6 py-3 text-center">—</td>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
 
-                {{-- Tabla stock crítico --}}
-                <div x-show="datos?.stock_critico && datos?.stock_critico.length > 0" class="overflow-x-auto">
-                    <div class="px-5 py-3 bg-red-50 border-b border-red-100">
-                        <p class="text-xs font-bold text-red-600">⚠ Medicamentos con stock bajo</p>
+                {{-- Stock crítico --}}
+                <div x-show="datos?.stock_critico?.length > 0" class="overflow-x-auto">
+                    <div class="px-6 py-3 bg-red-50 border-b border-red-100 flex items-center gap-2">
+                        <span class="text-red-500 font-bold text-sm">⚠ Medicamentos con stock bajo del mínimo establecido</span>
                     </div>
                     <table class="w-full text-sm">
                         <thead class="bg-gray-50 text-gray-500 text-left">
                             <tr>
-                                <th class="px-4 py-3 font-medium">Medicamento</th>
-                                <th class="px-4 py-3 font-medium">Stock actual</th>
-                                <th class="px-4 py-3 font-medium">Stock mínimo</th>
-                                <th class="px-4 py-3 font-medium">Déficit</th>
+                                <th class="px-6 py-3 font-medium">Medicamento</th>
+                                <th class="px-6 py-3 font-medium text-center">Stock actual</th>
+                                <th class="px-6 py-3 font-medium text-center">Stock mínimo</th>
+                                <th class="px-6 py-3 font-medium text-center">Déficit</th>
+                                <th class="px-6 py-3 font-medium">Acción recomendada</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
                             <template x-for="med in datos?.stock_critico" :key="med.nombre">
-                                <tr class="hover:bg-gray-50">
-                                    <td class="px-4 py-3 font-medium text-gray-800" x-text="med.nombre"></td>
-                                    <td class="px-4 py-3 font-bold text-red-500" x-text="med.stock"></td>
-                                    <td class="px-4 py-3 text-gray-600" x-text="med.minimo"></td>
-                                    <td class="px-4 py-3 font-bold text-red-600" x-text="(med.minimo - med.stock)">
-                                    </td>
+                                <tr class="hover:bg-red-50">
+                                    <td class="px-6 py-4 font-medium text-gray-800" x-text="med.nombre"></td>
+                                    <td class="px-6 py-4 text-center font-bold text-red-500" x-text="med.stock"></td>
+                                    <td class="px-6 py-4 text-center text-gray-600" x-text="med.minimo"></td>
+                                    <td class="px-6 py-4 text-center font-bold text-red-600"
+                                        x-text="(med.minimo - med.stock) + ' unidades'"></td>
+                                    <td class="px-6 py-4 text-amber-600 text-xs">Realizar compra urgente</td>
                                 </tr>
                             </template>
                         </tbody>
                     </table>
                 </div>
 
-                {{-- Tabla por vencer --}}
-                <div x-show="datos?.por_vencer && datos?.por_vencer.length > 0" class="overflow-x-auto">
-                    <div class="px-5 py-3 bg-amber-50 border-b border-amber-100">
-                        <p class="text-xs font-bold text-amber-600">⏰ Medicamentos próximos a vencer (30 días)</p>
+                {{-- Por vencer --}}
+                <div x-show="datos?.por_vencer?.length > 0" class="overflow-x-auto">
+                    <div class="px-6 py-3 bg-amber-50 border-b border-amber-100 border-t border-amber-100 flex items-center gap-2">
+                        <span class="text-amber-600 font-bold text-sm">⏰ Medicamentos próximos a vencer (30 días) — Priorizar despacho FIFO</span>
                     </div>
                     <table class="w-full text-sm">
                         <thead class="bg-gray-50 text-gray-500 text-left">
                             <tr>
-                                <th class="px-4 py-3 font-medium">Medicamento</th>
-                                <th class="px-4 py-3 font-medium">Stock disponible</th>
-                                <th class="px-4 py-3 font-medium">Vence</th>
-                                <th class="px-4 py-3 font-medium">Días restantes</th>
+                                <th class="px-6 py-3 font-medium">Medicamento</th>
+                                <th class="px-6 py-3 font-medium text-center">Stock disponible</th>
+                                <th class="px-6 py-3 font-medium text-center">Fecha vencimiento</th>
+                                <th class="px-6 py-3 font-medium text-center">Días restantes</th>
+                                <th class="px-6 py-3 font-medium">Acción recomendada</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
                             <template x-for="med in datos?.por_vencer" :key="med.nombre + med.vence">
-                                <tr class="hover:bg-gray-50">
-                                    <td class="px-4 py-3 font-medium text-gray-800" x-text="med.nombre"></td>
-                                    <td class="px-4 py-3 text-gray-700" x-text="med.stock"></td>
-                                    <td class="px-4 py-3 font-medium text-amber-600" x-text="med.vence"></td>
-                                    <td class="px-4 py-3">
-                                        <span :class="med.dias <= 7 ? 'text-red-600 font-bold' : 'text-amber-600'"
-                                            x-text="med.dias + ' días'"></span>
+                                <tr class="hover:bg-amber-50">
+                                    <td class="px-6 py-4 font-medium text-gray-800" x-text="med.nombre"></td>
+                                    <td class="px-6 py-4 text-center text-gray-700" x-text="med.stock"></td>
+                                    <td class="px-6 py-4 text-center font-medium text-amber-600" x-text="med.vence"></td>
+                                    <td class="px-6 py-4 text-center">
+                                        <span :class="med.dias <= 7 ? 'text-red-600 bg-red-50 font-bold' : 'text-amber-600 bg-amber-50'"
+                                              class="px-2 py-1 rounded-full text-xs"
+                                              x-text="med.dias + ' días'"></span>
                                     </td>
+                                    <td class="px-6 py-4 text-xs"
+                                        :class="med.dias <= 7 ? 'text-red-600 font-bold' : 'text-amber-600'"
+                                        x-text="med.dias <= 7 ? 'Despachar inmediatamente (CRÍTICO)' : 'Priorizar en despacho FIFO'"></td>
                                 </tr>
                             </template>
                         </tbody>
@@ -367,389 +398,422 @@
         </div>
 
         {{-- Sin datos --}}
-        <div x-show="!cargando && !datos"
-            class="bg-white rounded-2xl border border-gray-100 p-10 text-center shadow-sm">
-            <x-heroicon-o-chart-bar class="w-12 h-12 text-gray-300 mx-auto mb-3" />
-            <p class="text-gray-500 text-sm">Selecciona un módulo y un rango de fechas para ver los reportes.</p>
+        <div x-show="!cargando && !datos" class="bg-white rounded-2xl border border-gray-100 p-16 text-center shadow-sm">
+            <x-heroicon-o-chart-bar class="w-16 h-16 text-gray-200 mx-auto mb-4" />
+            <p class="text-gray-500">Selecciona un módulo y un rango de fechas para generar el reporte.</p>
         </div>
     </div>
 
     @push('scripts')
-        <script>
-            function reportes() {
-                return {
-                    modulo: 'citas',
-                    desde: new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0],
-                    hasta: new Date().toISOString().split('T')[0],
-                    agrupacion: 'dia',
-                    cargando: false,
-                    datos: null,
-                    graficas: {},
+    <script>
+    function reportes() {
+        return {
+            modulo: 'citas',
+            desde: new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0],
+            hasta: new Date().toISOString().split('T')[0],
+            agrupacion: 'dia',
+            cargando: false,
+            datos: null,
+            graficas: {},
 
-                    init() {
-                        this.cargarDatos();
-                    },
+            init() {
+                this.cargarDatos();
+            },
 
-                    aplicarPeriodo(periodo) {
-                        const hoy = new Date();
-                        switch (periodo) {
-                            case 'hoy':
-                                this.desde = this.hasta = hoy.toISOString().split('T')[0];
-                                this.agrupacion = 'dia';
-                                break;
-                            case 'semana':
-                                const lunes = new Date(hoy);
-                                lunes.setDate(hoy.getDate() - hoy.getDay() + 1);
-                                this.desde = lunes.toISOString().split('T')[0];
-                                this.hasta = hoy.toISOString().split('T')[0];
-                                this.agrupacion = 'dia';
-                                break;
-                            case 'mes':
-                                this.desde = new Date(hoy.getFullYear(), hoy.getMonth(), 1).toISOString().split('T')[0];
-                                this.hasta = hoy.toISOString().split('T')[0];
-                                this.agrupacion = 'dia';
-                                break;
-                            case 'mes_anterior':
-                                const primerDiaMesAnterior = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
-                                const ultimoDiaMesAnterior = new Date(hoy.getFullYear(), hoy.getMonth(), 0);
-                                this.desde = primerDiaMesAnterior.toISOString().split('T')[0];
-                                this.hasta = ultimoDiaMesAnterior.toISOString().split('T')[0];
-                                this.agrupacion = 'dia';
-                                break;
-                            case 'trimestre':
-                                const mesInicio = Math.floor(hoy.getMonth() / 3) * 3;
-                                this.desde = new Date(hoy.getFullYear(), mesInicio, 1).toISOString().split('T')[0];
-                                this.hasta = hoy.toISOString().split('T')[0];
-                                this.agrupacion = 'mes';
-                                break;
-                            case 'anio':
-                                this.desde = new Date(hoy.getFullYear(), 0, 1).toISOString().split('T')[0];
-                                this.hasta = hoy.toISOString().split('T')[0];
-                                this.agrupacion = 'mes';
-                                break;
-                        }
-                        if (periodo) this.cargarDatos();
-                    },
+            aplicarPeriodo(periodo) {
+                const hoy = new Date();
+                switch (periodo) {
+                    case 'hoy':
+                        this.desde = this.hasta = hoy.toISOString().split('T')[0];
+                        this.agrupacion = 'dia';
+                        break;
+                    case 'semana':
+                        const lunes = new Date(hoy);
+                        lunes.setDate(hoy.getDate() - hoy.getDay() + 1);
+                        this.desde = lunes.toISOString().split('T')[0];
+                        this.hasta = hoy.toISOString().split('T')[0];
+                        this.agrupacion = 'dia';
+                        break;
+                    case 'mes':
+                        this.desde = new Date(hoy.getFullYear(), hoy.getMonth(), 1).toISOString().split('T')[0];
+                        this.hasta = hoy.toISOString().split('T')[0];
+                        this.agrupacion = 'dia';
+                        break;
+                    case 'mes_anterior':
+                        this.desde = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1).toISOString().split('T')[0];
+                        this.hasta = new Date(hoy.getFullYear(), hoy.getMonth(), 0).toISOString().split('T')[0];
+                        this.agrupacion = 'dia';
+                        break;
+                    case 'trimestre':
+                        const mesInicio = Math.floor(hoy.getMonth() / 3) * 3;
+                        this.desde = new Date(hoy.getFullYear(), mesInicio, 1).toISOString().split('T')[0];
+                        this.hasta = hoy.toISOString().split('T')[0];
+                        this.agrupacion = 'mes';
+                        break;
+                    case 'anio':
+                        this.desde = new Date(hoy.getFullYear(), 0, 1).toISOString().split('T')[0];
+                        this.hasta = hoy.toISOString().split('T')[0];
+                        this.agrupacion = 'mes';
+                        break;
+                }
+                if (periodo) this.cargarDatos();
+            },
 
-                    async cargarDatos() {
-                        this.cargando = true;
-                        this.datos = null;
-                        this.destruirGraficas();
+            async cargarDatos() {
+                this.cargando = true;
+                this.datos = null;
+                this.destruirGraficas();
 
-                        try {
-                            const res = await fetch(
-                                `{{ route('admin.reportes.citas') }}?modulo=${this.modulo}&desde=${this.desde}&hasta=${this.hasta}&agrupacion=${this.agrupacion}`
-                                );
-                            this.datos = await res.json();
+                try {
+                    const res = await fetch(`{{ route('admin.reportes.citas') }}?modulo=${this.modulo}&desde=${this.desde}&hasta=${this.hasta}&agrupacion=${this.agrupacion}`);
+                    this.datos = await res.json();
+                    await this.$nextTick();
+                    this.renderizarGraficas();
+                } catch (e) {
+                    console.error('Error cargando datos:', e);
+                } finally {
+                    this.cargando = false;
+                }
+            },
 
-                            await this.$nextTick();
-                            this.renderizarGraficas();
-                        } catch (e) {
-                            console.error('Error cargando datos:', e);
-                        } finally {
-                            this.cargando = false;
-                        }
-                    },
+            destruirGraficas() {
+                Object.values(this.graficas).forEach(g => g?.destroy());
+                this.graficas = {};
+            },
 
-                    destruirGraficas() {
-                        Object.values(this.graficas).forEach(g => g?.destroy());
-                        this.graficas = {};
-                    },
+            renderizarGraficas() {
+                const C = {
+                    azul: '#3B82F6', verde: '#10B981', ambar: '#F59E0B',
+                    rojo: '#EF4444', morado: '#8B5CF6', cielo: '#0EA5E9',
+                    gris: '#6B7280', rosado: '#EC4899', naranja: '#F97316',
+                    lima: '#84CC16',
+                };
+                const paleta = Object.values(C);
 
-                    renderizarGraficas() {
-                        const colores = {
-                            azul: '#3B82F6',
-                            verde: '#10B981',
-                            ambar: '#F59E0B',
-                            rojo: '#EF4444',
-                            morado: '#8B5CF6',
-                            cielo: '#0EA5E9',
-                            gris: '#6B7280',
-                            rosado: '#EC4899',
-                        };
-                        const paleta = Object.values(colores);
-
-                        // Gráfica 1: Tendencia (líneas)
-                        if (this.datos?.tendencia) {
-                            const ctx = document.getElementById('graficaTendencia');
-                            if (ctx) {
-                                const d = this.datos.tendencia;
-                                const datasets = d.consultas !== undefined ?
-                                    [{
-                                            label: 'Consultas',
-                                            data: d.consultas,
-                                            borderColor: colores.azul,
-                                            backgroundColor: colores.azul + '20',
-                                            tension: 0.4,
-                                            fill: true
-                                        },
-                                        {
-                                            label: 'Medicamentos',
-                                            data: d.medicamentos,
-                                            borderColor: colores.verde,
-                                            backgroundColor: colores.verde + '20',
-                                            tension: 0.4,
-                                            fill: true
-                                        },
-                                    ] :
-                                    [{
-                                        label: 'Total',
-                                        data: d.data,
-                                        borderColor: colores.azul,
-                                        backgroundColor: colores.azul + '20',
-                                        tension: 0.4,
-                                        fill: true
-                                    }];
-
-                                this.graficas.tendencia = new Chart(ctx, {
-                                    type: 'line',
-                                    data: {
-                                        labels: d.labels,
-                                        datasets
-                                    },
-                                    options: {
-                                        responsive: true,
-                                        plugins: {
-                                            legend: {
-                                                display: datasets.length > 1
-                                            }
-                                        },
-                                        scales: {
-                                            y: {
-                                                beginAtZero: true
-                                            }
-                                        }
-                                    }
-                                });
-                            }
-                        }
-
-                        // Gráfica 2: Distribución (dona)
-                        const distData = this.datos?.por_estado || this.datos?.por_genero || this.datos?.por_tipo || this.datos
-                            ?.distribucion;
-                        if (distData) {
-                            const ctx = document.getElementById('graficaDistribucion');
-                            if (ctx) {
-                                this.graficas.distribucion = new Chart(ctx, {
-                                    type: 'doughnut',
-                                    data: {
-                                        labels: distData.labels,
-                                        datasets: [{
-                                            data: distData.data,
-                                            backgroundColor: paleta.slice(0, distData.data.length),
-                                            borderWidth: 2,
-                                            borderColor: '#fff'
-                                        }]
-                                    },
-                                    options: {
-                                        responsive: true,
-                                        plugins: {
-                                            legend: {
-                                                position: 'bottom'
-                                            }
-                                        }
-                                    }
-                                });
-                            }
-                        }
-
-                        // Gráfica 3: Categoría (barras horizontales)
-                        const catData = this.datos?.por_especialidad || this.datos?.ranking_consultas ||
-                            (this.datos?.mas_vendidos ? {
-                                labels: this.datos.mas_vendidos.labels,
-                                data: this.datos.mas_vendidos.cantidades
-                            } : null) ||
-                            this.datos?.grafico;
-                        if (catData) {
-                            const ctx = document.getElementById('graficaCategoria');
-                            if (ctx) {
-                                const isOcupacion = this.datos?.grafico?.ocupacion;
-                                this.graficas.categoria = new Chart(ctx, {
-                                    type: 'bar',
-                                    data: {
-                                        labels: catData.labels,
-                                        datasets: isOcupacion ?
-                                            [{
-                                                    label: 'Ocupado %',
-                                                    data: catData.ocupacion,
-                                                    backgroundColor: colores.azul + 'CC'
-                                                },
-                                                {
-                                                    label: 'Disponible %',
-                                                    data: catData.disponible,
-                                                    backgroundColor: colores.verde + 'CC'
-                                                },
-                                            ] :
-                                            [{
-                                                label: 'Total',
-                                                data: catData.data,
-                                                backgroundColor: paleta.map(c => c + 'CC')
-                                            }]
-                                    },
-                                    options: {
-                                        indexAxis: 'y',
-                                        responsive: true,
-                                        plugins: {
-                                            legend: {
-                                                display: !!isOcupacion
-                                            }
-                                        },
-                                        scales: {
-                                            x: {
-                                                beginAtZero: true,
-                                                stacked: !!isOcupacion
-                                            },
-                                            y: {
-                                                stacked: !!isOcupacion
-                                            }
-                                        }
-                                    }
-                                });
-                            }
-                        }
-
-                        // Gráfica 4: Secundaria (barras)
-                        const secData = this.datos?.por_medico || this.datos?.ranking_ingresos || this.datos?.por_edad || this
-                            .datos?.especialidades_retencion;
-                        if (secData) {
-                            const ctx = document.getElementById('graficaSecundaria');
-                            if (ctx) {
-                                this.graficas.secundaria = new Chart(ctx, {
-                                    type: 'bar',
-                                    data: {
-                                        labels: secData.labels,
-                                        datasets: [{
-                                            label: 'Total',
-                                            data: secData.data,
-                                            backgroundColor: colores.morado + 'CC'
-                                        }]
-                                    },
-                                    options: {
-                                        indexAxis: 'y',
-                                        responsive: true,
-                                        plugins: {
-                                            legend: {
-                                                display: false
-                                            }
-                                        },
-                                        scales: {
-                                            x: {
-                                                beginAtZero: true
-                                            }
-                                        }
-                                    }
-                                });
+                const opcionesBase = {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const val = ctx.parsed.y ?? ctx.parsed;
+                                    const esMonetario = ['ingresos'].includes(this.modulo);
+                                    return esMonetario ? ` Bs. ${val.toFixed(2)}` : ` ${val}`;
+                                }
                             }
                         }
                     },
+                    scales: { y: { beginAtZero: true, grid: { color: '#f3f4f6' } }, x: { grid: { display: false } } }
+                };
 
-                    tituloGrafica(tipo) {
-                        const titulos = {
-                            citas: {
-                                tendencia: 'Evolución de citas',
-                                distribucion: 'Distribución por estado',
-                                categoria: 'Citas por especialidad',
-                                secundaria: 'Citas por médico',
-                                tabla: ''
-                            },
-                            ingresos: {
-                                tendencia: 'Ingresos en el tiempo',
-                                distribucion: 'Por método de pago',
-                                categoria: 'Consultas vs Medicamentos',
-                                secundaria: '',
-                                tabla: ''
-                            },
-                            pacientes: {
-                                tendencia: 'Nuevos pacientes',
-                                distribucion: 'Por género',
-                                categoria: 'Por rango de edad',
-                                secundaria: 'Tipo de sangre',
-                                tabla: ''
-                            },
-                            productividad: {
-                                tendencia: '',
-                                distribucion: '',
-                                categoria: 'Consultas por médico',
-                                secundaria: 'Ingresos por médico',
-                                tabla: 'Detalle de productividad'
-                            },
-                            inventario: {
-                                tendencia: '',
-                                distribucion: '',
-                                categoria: 'Más despachados',
-                                secundaria: '',
-                                tabla: 'Alertas de inventario'
-                            },
-                            ocupacion: {
-                                tendencia: '',
-                                distribucion: '',
-                                categoria: 'Tasa de ocupación por médico',
-                                secundaria: '',
-                                tabla: ''
-                            },
-                            cancelaciones: {
-                                tendencia: '',
-                                distribucion: 'Canceladas vs No asistió',
-                                categoria: 'Por especialidad',
-                                secundaria: 'Por médico',
-                                tabla: ''
-                            },
-                            retencion: {
-                                tendencia: '',
-                                distribucion: 'Frecuencia de visitas',
-                                categoria: 'Especialidades con más retención',
-                                secundaria: '',
-                                tabla: ''
-                            },
-                        };
-                        return titulos[this.modulo]?.[tipo] ?? '';
-                    },
+                // Gráfica 1: Tendencia (líneas)
+                if (this.datos?.tendencia) {
+                    const ctx = document.getElementById('graficaTendencia');
+                    if (ctx) {
+                        const d = this.datos.tendencia;
+                        const tieneDosSeries = d.consultas !== undefined;
+                        const datasets = tieneDosSeries
+                            ? [
+                                { label: 'Consultas', data: d.consultas, borderColor: C.azul, backgroundColor: C.azul + '15', tension: 0.4, fill: true, pointRadius: 4, pointBackgroundColor: C.azul },
+                                { label: 'Medicamentos', data: d.medicamentos, borderColor: C.verde, backgroundColor: C.verde + '15', tension: 0.4, fill: true, pointRadius: 4, pointBackgroundColor: C.verde },
+                              ]
+                            : [{ label: 'Total', data: d.data, borderColor: C.azul, backgroundColor: C.azul + '15', tension: 0.4, fill: true, pointRadius: 4, pointBackgroundColor: C.azul }];
 
-                    formatearClave(clave) {
-                        const nombres = {
-                            total: 'Total',
-                            atendidas: 'Atendidas',
-                            canceladas: 'Canceladas',
-                            no_asistio: 'No asistió',
-                            pendientes: 'Pendientes',
-                            consultas: 'Consultas',
-                            medicamentos: 'Medicamentos',
-                            efectivo: 'Efectivo',
-                            qr: 'QR',
-                            transacciones: 'Transacciones',
-                            nuevos: 'Nuevos',
-                            recurrentes: 'Recurrentes',
-                            tasa_retencion: 'Tasa retención',
-                            total_pacientes_activos: 'Pacientes activos',
-                            una_visita: '1 visita',
-                            dos_visitas: '2 visitas',
-                            tres_mas_visitas: '3+ visitas',
-                            total_canceladas: 'Canceladas',
-                            total_no_asistio: 'No asistió',
-                            tasa_cancelacion: 'Tasa cancelación',
-                            anticipacion_promedio: 'Anticipación prom.',
-                            total_medicamentos: 'Medicamentos',
-                            stock_critico: 'Stock crítico',
-                            por_vencer: 'Por vencer',
-                            total_compras: 'Compras',
-                            total_ventas: 'Ventas',
-                            margen: 'Margen',
-                        };
-                        return nombres[clave] ?? clave;
-                    },
-
-                    formatearValor(clave, valor) {
-                        const monetarios = ['total', 'consultas', 'medicamentos', 'efectivo', 'qr', 'total_compras',
-                            'total_ventas', 'margen'
-                        ];
-                        const porcentajes = ['tasa_retencion', 'tasa_cancelacion', 'anticipacion_promedio'];
-                        if (monetarios.includes(clave) && typeof valor === 'number' && valor > 100) return 'Bs. ' + valor
-                            .toFixed(2);
-                        if (porcentajes.includes(clave)) return valor + (clave.includes('promedio') ? ' días' : '%');
-                        return valor;
+                        this.graficas.tendencia = new Chart(ctx, {
+                            type: 'line',
+                            data: { labels: d.labels, datasets },
+                            options: { ...opcionesBase, plugins: { ...opcionesBase.plugins, legend: { display: tieneDosSeries, position: 'top' } } }
+                        });
                     }
                 }
+
+                // Gráfica 2: Distribución (dona)
+                const distData = this.datos?.por_estado || this.datos?.por_genero || this.datos?.por_tipo || this.datos?.distribucion;
+                if (distData) {
+                    const ctx = document.getElementById('graficaDistribucion');
+                    if (ctx) {
+                        this.graficas.distribucion = new Chart(ctx, {
+                            type: 'doughnut',
+                            data: {
+                                labels: distData.labels,
+                                datasets: [{
+                                    data: distData.data,
+                                    backgroundColor: paleta.slice(0, distData.data.length),
+                                    borderWidth: 3,
+                                    borderColor: '#fff',
+                                    hoverOffset: 8,
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                cutout: '65%',
+                                plugins: {
+                                    legend: { position: 'right', labels: { padding: 15, usePointStyle: true } },
+                                    tooltip: {
+                                        callbacks: {
+                                            label: (ctx) => ` ${ctx.label}: ${ctx.parsed} (${((ctx.parsed / ctx.dataset.data.reduce((a,b)=>a+b,0))*100).toFixed(1)}%)`
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+
+                // Gráfica 3: Categoría (barras horizontales)
+                const catData = this.datos?.por_especialidad || this.datos?.ranking_consultas ||
+                    (this.datos?.mas_vendidos ? { labels: this.datos.mas_vendidos.labels, data: this.datos.mas_vendidos.cantidades } : null) ||
+                    this.datos?.grafico;
+
+                if (catData) {
+                    const ctx = document.getElementById('graficaCategoria');
+                    if (ctx) {
+                        const isOcupacion = this.datos?.grafico?.ocupacion;
+                        this.graficas.categoria = new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: catData.labels,
+                                datasets: isOcupacion
+                                    ? [
+                                        { label: 'Ocupado %', data: catData.ocupacion, backgroundColor: C.azul + 'CC', borderRadius: 4 },
+                                        { label: 'Disponible %', data: catData.disponible, backgroundColor: C.verde + 'CC', borderRadius: 4 },
+                                      ]
+                                    : [{
+                                        label: 'Total',
+                                        data: catData.data,
+                                        backgroundColor: paleta.map(c => c + 'CC'),
+                                        borderRadius: 4,
+                                    }]
+                            },
+                            options: {
+                                indexAxis: 'y',
+                                responsive: true,
+                                plugins: {
+                                    legend: { display: !!isOcupacion, position: 'top' },
+                                    tooltip: { callbacks: { label: (ctx) => ` ${ctx.parsed.x}${isOcupacion ? '%' : ''}` } }
+                                },
+                                scales: {
+                                    x: { beginAtZero: true, stacked: !!isOcupacion, grid: { color: '#f3f4f6' } },
+                                    y: { stacked: !!isOcupacion, grid: { display: false } }
+                                }
+                            }
+                        });
+                    }
+                }
+
+                // Gráfica 4: Secundaria
+                const secData = this.datos?.por_medico || this.datos?.ranking_ingresos || this.datos?.por_edad || this.datos?.especialidades_retencion;
+                if (secData) {
+                    const ctx = document.getElementById('graficaSecundaria');
+                    if (ctx) {
+                        const esMonetario = !!this.datos?.ranking_ingresos;
+                        this.graficas.secundaria = new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: secData.labels,
+                                datasets: [{
+                                    label: esMonetario ? 'Ingresos (Bs.)' : 'Total',
+                                    data: secData.data,
+                                    backgroundColor: C.morado + 'CC',
+                                    borderRadius: 4,
+                                }]
+                            },
+                            options: {
+                                indexAxis: 'y',
+                                responsive: true,
+                                plugins: {
+                                    legend: { display: false },
+                                    tooltip: {
+                                        callbacks: {
+                                            label: (ctx) => esMonetario ? ` Bs. ${ctx.parsed.x.toFixed(2)}` : ` ${ctx.parsed.x}`
+                                        }
+                                    }
+                                },
+                                scales: {
+                                    x: { beginAtZero: true, grid: { color: '#f3f4f6' } },
+                                    y: { grid: { display: false } }
+                                }
+                            }
+                        });
+                    }
+                }
+            },
+
+            tituloGrafica(tipo) {
+                const titulos = {
+                    citas: {
+                        tendencia: 'Evolución de citas en el período',
+                        distribucion: 'Distribución por estado de cita',
+                        categoria: 'Citas por especialidad médica',
+                        secundaria: 'Citas por médico',
+                        tabla: ''
+                    },
+                    ingresos: {
+                        tendencia: 'Ingresos totales en el tiempo (Bs.)',
+                        distribucion: 'Distribución por método de pago',
+                        categoria: 'Ingresos: Consultas vs Medicamentos',
+                        secundaria: '',
+                        tabla: ''
+                    },
+                    pacientes: {
+                        tendencia: 'Nuevos pacientes registrados',
+                        distribucion: 'Distribución por género',
+                        categoria: 'Pacientes por rango de edad',
+                        secundaria: 'Distribución por tipo de sangre',
+                        tabla: ''
+                    },
+                    productividad: {
+                        tendencia: '',
+                        distribucion: '',
+                        categoria: 'Consultas atendidas por médico',
+                        secundaria: 'Ingresos generados por médico (Bs.)',
+                        tabla: 'Reporte detallado de productividad médica'
+                    },
+                    inventario: {
+                        tendencia: '',
+                        distribucion: '',
+                        categoria: 'Top 10 medicamentos más despachados',
+                        secundaria: '',
+                        tabla: 'Alertas de inventario — Acción requerida'
+                    },
+                    ocupacion: {
+                        tendencia: '',
+                        distribucion: '',
+                        categoria: 'Tasa de ocupación por médico (%)',
+                        secundaria: '',
+                        tabla: ''
+                    },
+                    cancelaciones: {
+                        tendencia: '',
+                        distribucion: 'Canceladas vs No asistió',
+                        categoria: 'Cancelaciones por especialidad',
+                        secundaria: 'Cancelaciones por médico',
+                        tabla: ''
+                    },
+                    retencion: {
+                        tendencia: '',
+                        distribucion: 'Frecuencia de visitas por paciente',
+                        categoria: 'Especialidades con mayor retención',
+                        secundaria: '',
+                        tabla: ''
+                    },
+                };
+                return titulos[this.modulo]?.[tipo] ?? '';
+            },
+
+            subtituloGrafica(tipo) {
+                const subtitulos = {
+                    citas: {
+                        tendencia: 'Número de citas registradas agrupadas por período seleccionado',
+                        distribucion: 'Proporción de citas según su estado final',
+                        categoria: 'Cantidad de citas agendadas por cada especialidad médica',
+                        secundaria: 'Citas asignadas a cada médico en el período',
+                    },
+                    ingresos: {
+                        tendencia: 'Monto total cobrado en Bs. agrupado por período',
+                        distribucion: 'Porcentaje de pagos en efectivo vs transferencia QR',
+                        categoria: 'Comparativo de ingresos por consultas médicas vs medicamentos',
+                    },
+                    pacientes: {
+                        tendencia: 'Pacientes nuevos registrados por período',
+                        distribucion: 'Proporción de pacientes por género',
+                        categoria: 'Segmentación de pacientes por grupo etario',
+                        secundaria: 'Distribución de tipos de sangre en la base de pacientes',
+                    },
+                    productividad: {
+                        categoria: 'Número de consultas efectivamente atendidas por médico',
+                        secundaria: 'Total de ingresos en Bs. generados por cada médico',
+                        tabla: 'Incluye tasa de asistencia, ingresos y tiempo promedio de espera',
+                    },
+                    inventario: {
+                        categoria: 'Medicamentos con mayor volumen de despacho en el período',
+                        tabla: 'Medicamentos que requieren atención inmediata',
+                    },
+                    ocupacion: {
+                        categoria: '% de slots de consulta usados vs disponibles según horario asignado',
+                    },
+                    cancelaciones: {
+                        distribucion: 'Proporción entre citas canceladas y pacientes que no asistieron',
+                        categoria: 'Especialidades con mayor índice de cancelación',
+                        secundaria: 'Médicos con mayor número de cancelaciones/inasistencias',
+                    },
+                    retencion: {
+                        distribucion: 'Pacientes por número de visitas en el período',
+                        categoria: 'Especialidades donde los pacientes retornan con mayor frecuencia',
+                    },
+                };
+                return subtitulos[this.modulo]?.[tipo] ?? '';
+            },
+
+            formatearClave(clave) {
+                const nombres = {
+                    total: 'Total citas',
+                    atendidas: 'Atendidas',
+                    canceladas: 'Canceladas',
+                    no_asistio: 'No asistió',
+                    pendientes: 'Pendientes',
+                    consultas: 'Ingresos consultas',
+                    medicamentos: 'Ingresos farmacia',
+                    efectivo: 'Cobrado efectivo',
+                    qr: 'Cobrado QR',
+                    transacciones: 'N° transacciones',
+                    nuevos: 'Pacientes nuevos',
+                    recurrentes: 'Recurrentes',
+                    tasa_retencion: 'Tasa de retención',
+                    total_pacientes_activos: 'Pacientes activos',
+                    una_visita: '1 sola visita',
+                    dos_visitas: '2 visitas',
+                    tres_mas_visitas: '3+ visitas',
+                    total_canceladas: 'Citas canceladas',
+                    total_no_asistio: 'No asistieron',
+                    tasa_cancelacion: 'Tasa cancelación',
+                    anticipacion_promedio: 'Anticipación cancelación',
+                    total_medicamentos: 'Medicamentos en catálogo',
+                    stock_critico: 'Con stock crítico',
+                    por_vencer: 'Por vencer (30 días)',
+                    total_compras: 'Total compras',
+                    total_ventas: 'Total ventas',
+                    margen: 'Margen bruto',
+                };
+                return nombres[clave] ?? clave.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+            },
+
+            formatearValor(clave, valor) {
+                const monetarios = ['consultas', 'medicamentos', 'efectivo', 'qr', 'total_compras', 'total_ventas', 'margen'];
+                const porcentajes = ['tasa_retencion', 'tasa_cancelacion'];
+                const dias = ['anticipacion_promedio'];
+                if (monetarios.includes(clave) && typeof valor === 'number') return 'Bs. ' + valor.toFixed(2);
+                if (clave === 'total' && typeof valor === 'number' && valor > 0 && ['ingresos'].includes(this.modulo)) return 'Bs. ' + valor.toFixed(2);
+                if (porcentajes.includes(clave)) return valor + '%';
+                if (dias.includes(clave)) return valor + ' días';
+                return valor;
+            },
+
+            colorKpi(clave, valor) {
+                const positivos = ['atendidas', 'total', 'nuevos', 'recurrentes', 'consultas', 'medicamentos', 'efectivo', 'qr', 'total_ventas', 'margen'];
+                const negativos = ['canceladas', 'no_asistio', 'total_canceladas', 'total_no_asistio', 'stock_critico', 'por_vencer'];
+                if (positivos.includes(clave) && valor > 0) return 'text-clinic-green text-xs';
+                if (negativos.includes(clave) && valor > 0) return 'text-red-500 text-xs';
+                return 'text-gray-400 text-xs';
+            },
+
+            descripcionKpi(clave, valor) {
+                const textos = {
+                    atendidas: '✓ consultas completadas',
+                    canceladas: '✗ cancelaciones',
+                    no_asistio: '✗ inasistencias',
+                    pendientes: '⏳ por atender',
+                    tasa_retencion: 'de pacientes vuelven',
+                    tasa_cancelacion: 'tasa de cancelación',
+                    stock_critico: 'requieren compra urgente',
+                    por_vencer: 'lotes próximos a vencer',
+                    margen: valor >= 0 ? '↑ margen positivo' : '↓ pérdida',
+                };
+                return textos[clave] ?? '';
             }
-        </script>
+        }
+    }
+    </script>
     @endpush
 </x-app-layout>

@@ -92,8 +92,8 @@ class CitaController extends Controller
             'motivo' => $data['motivo'] ?? null,
             'creado_por' => Auth::id(),
         ]);
-
-        Auditoria::registrar('crear', 'citas', "Cita #{$cita->id} agendada por recepción para paciente #{$data['paciente_id']}");
+        $cita->load('paciente');
+        Auditoria::registrar('crear', 'citas', "Cita #{$cita->id} agendada por recepción para {$cita->paciente->nombres} {$cita->paciente->apellidos} (CI: {$cita->paciente->ci})");
 
         return redirect()->route('recepcion.citas.index')
             ->with('success', 'Cita agendada correctamente.');
@@ -181,6 +181,22 @@ class CitaController extends Controller
         }
 
         $cita->update(['estado' => 'no_asistio']);
+
+        // Si tenía pago confirmado, convertirlo en crédito (válido 30 días)
+        $pagoConfirmado = $cita->pagos()->where('estado', 'pagado')->first();
+        if ($pagoConfirmado) {
+            $paciente = $cita->paciente;
+            $paciente->update([
+                'credito' => $paciente->credito + $pagoConfirmado->monto,
+                'credito_expira_en' => now()->addDays(30),
+            ]);
+
+            Auditoria::registrar(
+                'credito',
+                'citas',
+                "Crédito de Bs. {$pagoConfirmado->monto} asignado a paciente #{$paciente->id} por no-show en cita #{$cita->id}"
+            );
+        }
 
         Auditoria::registrar('no_asistio', 'citas', "Cita #{$cita->id} marcada como no asistió");
 

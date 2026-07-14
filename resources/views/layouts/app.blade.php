@@ -24,10 +24,10 @@
         {{-- Sidebar --}}
         <aside
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-            class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-gray-200 flex flex-col transform transition-transform duration-200 md:translate-x-0 md:static md:flex"
+            class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-gray-200 flex flex-col transform transition-transform duration-200 md:translate-x-0 md:static md:flex md:h-screen md:sticky md:top-0"
         >
-            {{-- Logo --}}
-            <div class="flex items-center justify-between gap-2 px-6 h-16 border-b border-gray-200 flex-shrink-0">
+            {{-- Header del sidebar (fijo arriba) --}}
+            <div class="flex-shrink-0 flex items-center justify-between gap-2 px-6 h-16 border-b border-gray-200">
                 <div class="flex items-center gap-2 min-w-0">
                     <x-heroicon-o-heart class="w-7 h-7 text-clinic-blue flex-shrink-0" />
                     <span class="font-bold text-gray-800 text-lg truncate">
@@ -39,12 +39,12 @@
                 </button>
             </div>
 
-            {{-- Nav con scroll --}}
-            <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto min-h-0">
+            {{-- Nav scrolleable (ocupa el espacio restante) --}}
+            <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
                 @include('layouts.partials.sidebar-' . auth()->user()->getRoleNames()->first())
             </nav>
 
-            {{-- Usuario (siempre visible abajo) --}}
+            {{-- Footer del sidebar (fijo abajo) --}}
             <div class="flex-shrink-0 p-3 border-t border-gray-200">
                 <div class="flex items-center gap-3 px-3 py-2 rounded-lg bg-gray-50">
                     <div class="w-9 h-9 rounded-full bg-clinic-blue text-white flex items-center justify-center font-semibold flex-shrink-0">
@@ -72,7 +72,7 @@
         </aside>
 
         {{-- Contenido --}}
-        <div class="flex-1 flex flex-col min-w-0">
+        <div class="flex-1 flex flex-col min-w-0 min-h-screen overflow-y-auto">
 
             {{-- Topbar --}}
             <header class="flex items-center justify-between px-4 sm:px-6 h-14 bg-white border-b border-gray-200 md:hidden">

@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use App\Models\MedicamentoCatalogo;
 
 class RecetaController extends Controller
 {
@@ -21,6 +22,7 @@ class RecetaController extends Controller
 
         return view('medico.recetas.create', compact('consulta'));
     }
+    
     public function store(Request $request, Consulta $consulta): RedirectResponse
     {
         $this->autorizar($consulta);
@@ -28,7 +30,7 @@ class RecetaController extends Controller
         $data = $request->validate([
             'indicaciones_generales' => 'nullable|string|max:1000',
             'medicamentos' => 'required|array|min:1',
-            'medicamentos.*.medicamento_id' => 'required|exists:medicamentos,id',
+            'medicamentos.*.medicamento_id' => 'required|exists:medicamento_catalogo,id',
             'medicamentos.*.dosis' => 'required|string|max:100',
             'medicamentos.*.via_administracion' => 'nullable|string|max:50',
             'medicamentos.*.duracion_dias' => 'nullable|integer|min:1|max:365',
@@ -77,15 +79,16 @@ class RecetaController extends Controller
             return response()->json([]);
         }
 
-        $medicamentos = Medicamento::activos()
+        $medicamentos = MedicamentoCatalogo::activos()
             ->where('nombre', 'like', "%{$query}%")
             ->orderBy('nombre')
             ->take(10)
-            ->get(['id', 'nombre', 'presentacion', 'concentracion']);
+            ->get();
 
-        return response()->json($medicamentos->map(fn ($m) => [
+        return response()->json($medicamentos->map(fn($m) => [
             'id' => $m->id,
-            'nombre' => trim("{$m->nombre} {$m->concentracion} ({$m->presentacion})"),
+            'nombre' => trim("{$m->nombre} {$m->concentracion}"),
+            'unidad' => $m->unidad,
         ]));
     }
 

@@ -101,6 +101,7 @@ class DespachoController extends Controller
 
             $totalVenta = 0;
             $itemsVenta = [];
+            $alertas = []; // Para avisar si hubo problemas FIFO
 
             foreach ($request->detalles as $item) {
                 if ($item['cantidad_entregar'] <= 0) continue;
@@ -113,28 +114,43 @@ class DespachoController extends Controller
 
                 if ($cantidadEntregar <= 0) continue;
 
-                // Buscar el catálogo del medicamento
-                $catalogo = MedicamentoCatalogo::where('nombre', 'like', '%' . $detalle->medicamento->nombre . '%')->first();
-
-                if (! $catalogo) continue;
-
-                // Descontar stock usando FIFO (lote que vence primero)
-                $cantidadRestante = $cantidadEntregar;
-                $precioVentaUnitario = $catalogo->precio_venta;
-
-                $lotes = MedicamentoLote::where('catalogo_id', $catalogo->id)
-                    ->disponibles()
+                // Buscar lotes FIFO (más próximo a vencer primero)
+                $lotes = MedicamentoLote::where('catalogo_id', $detalle->medicamento_id)
+                    ->where('stock_disponible', '>', 0)
+                    ->where('activo', true)
+                    ->orderByRaw('fecha_vencimiento IS NULL ASC') // los que tienen fecha primero
+                    ->orderBy('fecha_vencimiento', 'asc') // más próximo a vencer primero
                     ->get();
+
+                $stockTotal = $lotes->sum('stock_disponible');
+
+                if ($stockTotal < $cantidadEntregar) {
+                    $alertas[] = "Stock insuficiente para {$detalle->medicamento->nombre}: disponible {$stockTotal}, solicitado {$cantidadEntregar}";
+                    $cantidadEntregar = $stockTotal; // entregar lo que hay
+                }
+
+                if ($cantidadEntregar <= 0) continue;
+
+                // Descontar FIFO automáticamente
+                $cantidadRestante = $cantidadEntregar;
+                $precioVentaUnitario = $detalle->medicamento->precio_venta;
+                $lotesUsados = [];
 
                 foreach ($lotes as $lote) {
                     if ($cantidadRestante <= 0) break;
 
                     $descontar = min($cantidadRestante, $lote->stock_disponible);
+
+                    // Verificar si este lote ya venció — alertar pero igual despachar (decisión humana)
+                    if ($lote->fecha_vencimiento && $lote->fecha_vencimiento->isPast()) {
+                        $alertas[] = "⚠ ATENCIÓN: Se despachó del lote vencido ({$lote->fecha_vencimiento->format('d/m/Y')}) de {$detalle->medicamento->nombre}. Verifique físicamente.";
+                    }
+
                     $lote->decrement('stock_disponible', $descontar);
                     $cantidadRestante -= $descontar;
+                    $lotesUsados[] = "Lote {$lote->numero_lote} vence {$lote->fecha_vencimiento?->format('d/m/Y')}";
                 }
 
-                // Registrar entrega en el detalle de receta
                 $detalle->registrarEntrega($cantidadEntregar);
 
                 $subtotal = $cantidadEntregar * $precioVentaUnitario;
@@ -142,15 +158,15 @@ class DespachoController extends Controller
 
                 $itemsVenta[] = [
                     'receta_detalle_id' => $detalle->id,
-                    'catalogo_id' => $catalogo->id,
+                    'catalogo_id' => $detalle->medicamento_id,
                     'cantidad' => $cantidadEntregar,
                     'precio_unitario' => $precioVentaUnitario,
                     'subtotal' => $subtotal,
+                    'lotes_usados' => implode(', ', $lotesUsados),
                 ];
             }
 
             if (! empty($itemsVenta) && $totalVenta > 0) {
-                // Crear venta
                 $venta = VentaMedicamento::create([
                     'paciente_id' => $receta->consulta->cita->paciente_id,
                     'receta_id' => $receta->id,
@@ -159,7 +175,6 @@ class DespachoController extends Controller
                     'vendido_por' => Auth::id(),
                 ]);
 
-                // Crear detalles de venta
                 foreach ($itemsVenta as $itemVenta) {
                     DetalleVenta::create([
                         'venta_id' => $venta->id,
@@ -171,7 +186,6 @@ class DespachoController extends Controller
                     ]);
                 }
 
-                // Crear pago pendiente por cobrar en caja
                 $venta->pagos()->create([
                     'pagable_type' => VentaMedicamento::class,
                     'pagable_id' => $venta->id,
@@ -184,11 +198,16 @@ class DespachoController extends Controller
             Auditoria::registrar(
                 'despacho',
                 'farmacia',
-                "Despacho de receta #{$receta->id} para paciente #{$receta->consulta->cita->paciente_id}"
+                "Despacho FIFO de receta #{$receta->id}. " . (! empty($alertas) ? "ALERTAS: " . implode(' | ', $alertas) : "Sin incidencias.")
             );
+
+            // Guardar alertas en sesión para mostrarlas
+            if (! empty($alertas)) {
+                session()->flash('alertas_fifo', $alertas);
+            }
         });
 
         return redirect()->route('farmacia.despacho.index')
-            ->with('success', 'Despacho registrado. El cobro quedó pendiente en Caja.');
+            ->with('success', 'Despacho registrado correctamente (FIFO automático).');
     }
 }

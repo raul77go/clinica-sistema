@@ -21,6 +21,24 @@
             <p class="text-sm text-gray-500">Citas totales</p>
         </div>
     </div>
+    @if ($paciente->tieneCreditoVigente())
+        <div class="bg-green-50 border border-green-200 rounded-2xl p-4 mb-4 flex items-center gap-3">
+            <x-heroicon-o-gift class="w-6 h-6 text-clinic-green flex-shrink-0" />
+            <div>
+                <p class="font-bold text-clinic-green">
+                    Tienes Bs. {{ number_format($paciente->credito_vigente, 2) }} de crédito disponible
+                </p>
+                <p class="text-xs text-gray-500">
+                    Válido hasta {{ $paciente->credito_expira_en->format('d/m/Y') }}.
+                    Úsalo al solicitar tu próxima cita.
+                </p>
+            </div>
+            <a href="{{ route('paciente.citas.create') }}"
+               class="ml-auto px-3 py-2 rounded-lg bg-clinic-green text-white text-xs font-medium hover:bg-green-600 transition flex-shrink-0">
+                Usar crédito
+            </a>
+        </div>
+    @endif
 
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-6">
         <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">

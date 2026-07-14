@@ -16,7 +16,11 @@ class HistorialController extends Controller
         $paciente = $user->paciente;
 
         $historial = HistorialClinico::where('paciente_id', $paciente->id)
-            ->with(['consulta.cita.medico.especialidad', 'consulta.recetas.detalles.medicamento'])
+            ->with([
+                'consulta.cita.medico',
+                'consulta.cita.especialidad',
+                'consulta.recetas.detalles.medicamento',
+            ])
             ->ordenadoReciente()
             ->paginate(10);
 

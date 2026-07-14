@@ -172,7 +172,7 @@ Route::middleware(['auth', 'role:farmaceutico'])
         Route::get('/despacho/{receta}', [\App\Http\Controllers\Farmacia\DespachoController::class, 'show'])->name('despacho.show');
         Route::post('/despacho/{receta}/entregar', [\App\Http\Controllers\Farmacia\DespachoController::class, 'entregar'])->name('despacho.entregar');
         Route::patch('/despacho/{receta}/externo', [\App\Http\Controllers\Farmacia\DespachoController::class, 'marcarExterno'])->name('despacho.externo');
-
+        Route::post('/inventario/{inventario}/ajustar-lote', [\App\Http\Controllers\Farmacia\InventarioController::class, 'ajustarLote'])->name('inventario.ajustar-lote');
         // Caja farmacia
         Route::get('/caja', [\App\Http\Controllers\Farmacia\CajaController::class, 'index'])->name('caja.index');
         Route::patch('/caja/pagos/{pago}/confirmar', [\App\Http\Controllers\Farmacia\CajaController::class, 'confirmarPago'])->name('caja.confirmar-pago');

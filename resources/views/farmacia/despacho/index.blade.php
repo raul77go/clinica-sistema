@@ -5,7 +5,20 @@
             <p class="text-sm text-gray-500">Recetas pendientes de entrega</p>
         </div>
     </x-slot>
-
+    {{-- Alertas FIFO --}}
+    @if (session('alertas_fifo'))
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-4">
+            <p class="font-bold text-amber-700 flex items-center gap-2 mb-2">
+                <x-heroicon-o-exclamation-triangle class="w-5 h-5" />
+                Alertas del último despacho
+            </p>
+            <ul class="space-y-1">
+                @foreach (session('alertas_fifo') as $alerta)
+                    <li class="text-sm text-amber-700">• {{ $alerta }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
     {{-- Filtros --}}
     <form method="GET" action="{{ route('farmacia.despacho.index') }}"
           class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 mb-4">

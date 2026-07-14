@@ -77,7 +77,7 @@
 
     {{-- ============ HERO ============ --}}
     <section class="relative overflow-hidden bg-gradient-to-br from-blue-50 via-white to-green-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-20 grid lg:grid-cols-2 gap-12 items-center">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-10 grid lg:grid-cols-2 gap-12 items-center">
             <div>
                 <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-clinic-softgreen text-clinic-green text-sm font-medium mb-4">
                     <x-heroicon-o-shield-check class="w-4 h-4" />

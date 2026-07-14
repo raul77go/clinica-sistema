@@ -5,15 +5,16 @@ namespace App\Http\Controllers\Paciente;
 use App\Http\Controllers\Controller;
 use App\Models\Auditoria;
 use App\Models\Cita;
+use App\Models\Configuracion;
 use App\Models\Especialidad;
 use App\Models\Medico;
+use App\Models\Pago;
 use App\Services\DisponibilidadService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
-use App\Notifications\CitaConfirmada;
 
 class CitaController extends Controller
 {
@@ -23,27 +24,39 @@ class CitaController extends Controller
 
     public function index(): View
     {
-        $paciente = Auth::user()->paciente;
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+        $paciente = $user->paciente;
 
-        $citas = Cita::with(['medico', 'especialidad'])
+        $citas = Cita::with(['medico', 'especialidad', 'pagos'])
             ->where('paciente_id', $paciente->id)
             ->orderByDesc('fecha')
             ->orderByDesc('hora_inicio')
             ->paginate(10);
 
-        return view('paciente.citas.index', compact('citas'));
+        return view('paciente.citas.index', compact('citas', 'paciente'));
     }
 
     public function create(): View
     {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+        $paciente = $user->paciente;
+
         $especialidades = Especialidad::activas()->orderBy('nombre')->get();
 
-        return view('paciente.citas.create', compact('especialidades'));
+        $qrImagen = Configuracion::obtener('qr_imagen');
+        $qrDatos = [
+            'banco' => Configuracion::obtener('qr_banco_nombre'),
+            'titular' => Configuracion::obtener('qr_titular_cuenta'),
+            'cuenta' => Configuracion::obtener('qr_numero_cuenta'),
+        ];
+
+        return view('paciente.citas.create', compact(
+            'especialidades', 'paciente', 'qrImagen', 'qrDatos'
+        ));
     }
 
-    /**
-     * Devuelve médicos de una especialidad (AJAX).
-     */
     public function medicosPorEspecialidad(Request $request): JsonResponse
     {
         $medicos = Medico::activos()
@@ -56,9 +69,6 @@ class CitaController extends Controller
         ]));
     }
 
-    /**
-     * Devuelve horarios disponibles de un médico para una fecha (AJAX).
-     */
     public function horariosDisponibles(Request $request): JsonResponse
     {
         $request->validate([
@@ -67,7 +77,6 @@ class CitaController extends Controller
         ]);
 
         $medico = Medico::with('especialidad')->findOrFail($request->medico_id);
-
         $slots = $this->disponibilidad->slotsDisponibles($medico, $request->fecha);
 
         return response()->json($slots);
@@ -82,18 +91,23 @@ class CitaController extends Controller
             'hora_inicio' => 'required',
             'hora_fin' => 'required',
             'motivo' => 'nullable|string|max:500',
+            'pagar_ahora' => 'nullable|boolean',
+            'comprobante' => 'nullable|file|mimes:jpeg,jpg,png,webp,pdf|max:5120',
         ]);
 
         $medico = Medico::with('especialidad')->findOrFail($data['medico_id']);
 
-        // Revalidación anti doble-agendamiento
         if (! $this->disponibilidad->slotDisponible($medico, $data['fecha'], $data['hora_inicio'], $data['hora_fin'])) {
-            return back()
-                ->withInput()
+            return back()->withInput()
                 ->with('error', 'El horario seleccionado ya no está disponible. Por favor elige otro.');
         }
 
-        $paciente = Auth::user()->paciente;
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+        $paciente = $user->paciente;
+
+        // Verificar si usa crédito vigente
+        $usarCredito = $request->boolean('usar_credito') && $paciente->tieneCreditoVigente();
 
         $cita = Cita::create([
             'paciente_id' => $paciente->id,
@@ -104,22 +118,69 @@ class CitaController extends Controller
             'hora_fin' => $data['hora_fin'],
             'estado' => 'pendiente',
             'motivo' => $data['motivo'] ?? null,
-            'creado_por' => Auth::id(),
+            'creado_por' => $user->id,
         ]);
 
-        Auth::user()->notify(new CitaConfirmada($cita->load(['especialidad', 'medico'])));
+        // Si usa crédito vigente → confirmar automáticamente
+        if ($usarCredito) {
+            $monto = $medico->especialidad->precio_base;
+
+            $pago = $cita->pagos()->create([
+                'pagable_type' => Cita::class,
+                'pagable_id' => $cita->id,
+                'monto' => $monto,
+                'metodo' => 'credito',
+                'estado' => 'pagado',
+                'referencia' => 'Crédito de cita anterior',
+                'confirmado_por' => $user->id,
+                'confirmado_en' => now(),
+            ]);
+
+            // Descontar crédito del paciente
+            $paciente->update([
+                'credito' => max(0, $paciente->credito - $monto),
+                'credito_expira_en' => $paciente->credito - $monto <= 0 ? null : $paciente->credito_expira_en,
+            ]);
+
+            $cita->update(['estado' => 'confirmada']);
+
+            Auditoria::registrar('crear', 'citas', "Cita #{$cita->id} confirmada automáticamente con crédito");
+
+            return redirect()->route('paciente.citas.index')
+                ->with('success', 'Cita confirmada automáticamente usando tu crédito disponible.');
+        }
+
+        // Si sube comprobante de pago QR
+        if ($request->hasFile('comprobante')) {
+            $path = $request->file('comprobante')->store('comprobantes', 'public');
+
+            $cita->pagos()->create([
+                'pagable_type' => Cita::class,
+                'pagable_id' => $cita->id,
+                'monto' => $medico->especialidad->precio_base,
+                'metodo' => 'qr',
+                'estado' => 'pendiente',
+                'comprobante' => $path,
+            ]);
+
+            Auditoria::registrar('crear', 'citas', "Cita #{$cita->id} solicitada con comprobante QR pendiente de verificación");
+
+            return redirect()->route('paciente.citas.index')
+                ->with('success', 'Cita solicitada. Tu comprobante fue enviado. La recepción verificará el pago y confirmará tu cita en breve.');
+        }
+
+        // Sin pago (se paga en ventanilla)
         Auditoria::registrar('crear', 'citas', "Cita #{$cita->id} solicitada por paciente {$paciente->nombre_completo}");
 
         return redirect()->route('paciente.citas.index')
-            ->with('success', 'Tu cita ha sido solicitada correctamente. Espera la confirmación de la clínica.');
+            ->with('success', 'Cita solicitada. Puedes pagar en ventanilla o subir tu comprobante desde Mis Pagos.');
     }
 
-    /**
-     * Cancela una cita (respetando la política de cancelación).
-     */
     public function cancelar(Cita $cita): RedirectResponse
     {
-        $paciente = Auth::user()->paciente;
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+        $paciente = $user->paciente;
 
         if ($cita->paciente_id !== $paciente->id) {
             abort(403);
@@ -129,7 +190,7 @@ class CitaController extends Controller
             return back()->with('error', 'Esta cita no puede cancelarse.');
         }
 
-        $horasLimite = (int) \App\Models\Configuracion::obtener('citas_horas_cancelacion_limite', 24);
+        $horasLimite = (int) Configuracion::obtener('citas_horas_cancelacion_limite', 24);
         $fechaHoraCita = \Carbon\Carbon::parse($cita->fecha->toDateString().' '.$cita->hora_inicio);
 
         if (now()->diffInHours($fechaHoraCita, false) < $horasLimite) {
@@ -140,6 +201,17 @@ class CitaController extends Controller
             'estado' => 'cancelada',
             'notas_cancelacion' => 'Cancelada por el paciente.',
         ]);
+
+        // Si tenía pago confirmado, convertirlo en crédito
+        $pagoConfirmado = $cita->pagos()->where('estado', 'pagado')->first();
+        if ($pagoConfirmado) {
+            $paciente->update([
+                'credito' => $paciente->credito + $pagoConfirmado->monto,
+                'credito_expira_en' => now()->addDays(30),
+            ]);
+
+            return back()->with('success', "Cita cancelada. Se acreditaron Bs. {$pagoConfirmado->monto} a tu cuenta como crédito válido por 30 días.");
+        }
 
         Auditoria::registrar('cancelar', 'citas', "Cita #{$cita->id} cancelada por el paciente");
 

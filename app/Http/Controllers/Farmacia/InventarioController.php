@@ -8,6 +8,9 @@ use App\Models\MedicamentoLote;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use App\Models\Auditoria;
 
 class InventarioController extends Controller
 {
@@ -64,6 +67,59 @@ class InventarioController extends Controller
         ];
 
         return view('farmacia.inventario.index', compact('medicamentos', 'stats'));
+    }
+
+    /**
+     * Vista para ajustar lotes (corregir despachos incorrectos).
+     */
+    public function ajustarLote(Request $request): \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
+    {
+        $request->validate([
+            'lote_origen_id' => 'required|exists:medicamento_lotes,id',
+            'lote_destino_id' => 'required|exists:medicamento_lotes,id|different:lote_origen_id',
+            'cantidad' => 'required|integer|min:1',
+            'motivo' => 'required|string|max:500',
+        ]);
+
+        $loteOrigen = MedicamentoLote::findOrFail($request->lote_origen_id);
+        $loteDestino = MedicamentoLote::findOrFail($request->lote_destino_id);
+
+        // Verificar que son del mismo medicamento
+        if ($loteOrigen->catalogo_id !== $loteDestino->catalogo_id) {
+            return back()->with('error', 'Los lotes deben ser del mismo medicamento.');
+        }
+
+        // Verificar stock suficiente en destino para devolver
+        if ($loteDestino->stock_disponible < $request->cantidad) {
+            return back()->with('error', "El lote destino no tiene suficiente stock para el ajuste. Stock disponible: {$loteDestino->stock_disponible}");
+        }
+
+        DB::transaction(function () use ($request, $loteOrigen, $loteDestino) {
+            // Devolver stock al lote origen (el que debió usarse en FIFO)
+            $loteOrigen->increment('stock_disponible', $request->cantidad);
+
+            // Descontar del lote destino (el que se usó incorrectamente)
+            $loteDestino->decrement('stock_disponible', $request->cantidad);
+
+            // Registrar el ajuste
+            DB::table('ajustes_lote')->insert([
+                'lote_origen_id' => $loteOrigen->id,
+                'lote_destino_id' => $loteDestino->id,
+                'cantidad' => $request->cantidad,
+                'motivo' => $request->motivo,
+                'registrado_por' => Auth::id() ?? 0,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            Auditoria::registrar(
+                'ajuste_lote',
+                'inventario',
+                "Ajuste de {$request->cantidad} unidades del lote #{$loteDestino->id} → lote #{$loteOrigen->id}. Motivo: {$request->motivo}"
+            );
+        });
+
+        return back()->with('success', 'Ajuste de lote registrado correctamente.');
     }
 
     public function edit(MedicamentoCatalogo $inventario): View

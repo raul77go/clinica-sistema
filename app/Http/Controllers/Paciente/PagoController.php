@@ -20,25 +20,32 @@ class PagoController extends Controller
         $user = Auth::user();
         $paciente = $user->paciente;
 
-        // Pagos de consultas
         $pagosCitas = Pago::with(['pagable.especialidad', 'pagable.medico'])
             ->where('pagable_type', Cita::class)
-            ->whereHasMorph('pagable', [Cita::class], fn($q) =>
+            ->whereHasMorph(
+                'pagable',
+                [Cita::class],
+                fn($q) =>
                 $q->where('paciente_id', $paciente->id)
             )
             ->orderByDesc('created_at')
             ->get();
 
-        // Pagos de medicamentos
         $pagosMedicamentos = Pago::with(['pagable.receta.detalles.medicamento'])
             ->where('pagable_type', VentaMedicamento::class)
-            ->whereHasMorph('pagable', [VentaMedicamento::class], fn($q) =>
+            ->whereHasMorph(
+                'pagable',
+                [VentaMedicamento::class],
+                fn($q) =>
                 $q->where('paciente_id', $paciente->id)
             )
             ->orderByDesc('created_at')
             ->get();
 
-        // QR de la clínica
+        // Calcular aquí en el controlador, no en la vista
+        $hayPendientes = $pagosCitas->where('estado', 'pendiente')->isNotEmpty()
+            || $pagosMedicamentos->where('estado', 'pendiente')->isNotEmpty();
+
         $qrImagen = Configuracion::obtener('qr_imagen');
         $qrDatos = [
             'banco' => Configuracion::obtener('qr_banco_nombre'),
@@ -49,8 +56,10 @@ class PagoController extends Controller
         return view('paciente.pagos.index', compact(
             'pagosCitas',
             'pagosMedicamentos',
+            'hayPendientes',
             'qrImagen',
-            'qrDatos'
+            'qrDatos',
+            'paciente'
         ));
     }
 
@@ -73,7 +82,7 @@ class PagoController extends Controller
         }
 
         $request->validate([
-            'comprobante' => 'required|image|max:2048',
+            'comprobante' => 'required|file|mimes:jpeg,jpg,png,webp,pdf|max:5120',
         ]);
 
         $path = $request->file('comprobante')->store('comprobantes', 'public');

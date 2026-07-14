@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\MedicamentoCatalogo;
 
 class DetalleVenta extends Model
 {
@@ -36,7 +37,7 @@ class DetalleVenta extends Model
 
     public function medicamento()
     {
-        return $this->belongsTo(Medicamento::class);
+        return $this->belongsTo(MedicamentoCatalogo::class, 'medicamento_id');
     }
 
     public function recetaDetalle()

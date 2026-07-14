@@ -15,18 +15,19 @@ class CajaController extends Controller
 {
     public function index(Request $request): View
     {
-        // Ventas con pago pendiente (generadas por despacho)
+        // Ventas con pago pendiente
         $ventasPendientes = VentaMedicamento::with([
             'paciente',
-            'receta.consulta.cita',
-            'pagos' => fn($q) => $q->where('estado', 'pendiente'),
+            'receta.detalles.medicamento',
+            'pagos' => fn($q) => $q->whereIn('estado', ['pendiente', 'rechazado'])
+                ->orderByDesc('created_at'),
         ])
-        ->whereHas('pagos', fn($q) => $q->where('estado', 'pendiente'))
-        ->orderByDesc('fecha_venta')
-        ->get();
+            ->whereHas('pagos', fn($q) => $q->whereIn('estado', ['pendiente', 'rechazado']))
+            ->orderByDesc('fecha_venta')
+            ->get();
 
-        // Pagos confirmados del día (historial)
-        $pagosHoy = Pago::with(['pagable.paciente'])
+        // Pagos confirmados hoy
+        $pagosHoy = Pago::with(['pagable.paciente', 'confirmadoPor'])
             ->where('pagable_type', VentaMedicamento::class)
             ->where('estado', 'pagado')
             ->whereDate('confirmado_en', today())
@@ -35,11 +36,7 @@ class CajaController extends Controller
 
         $totalHoy = $pagosHoy->sum('monto');
 
-        return view('farmacia.caja.index', compact(
-            'ventasPendientes',
-            'pagosHoy',
-            'totalHoy'
-        ));
+        return view('farmacia.caja.index', compact('ventasPendientes', 'pagosHoy', 'totalHoy'));
     }
 
     public function confirmarPago(Request $request, Pago $pago): RedirectResponse

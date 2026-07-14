@@ -168,7 +168,7 @@
                                     </span>
                                 </td>
                                 <td class="px-4 py-3 text-gray-600 max-w-xs">
-                                    <p class="truncate">{{ $registro->descripcion ?? '—' }}</p>
+                                    <p class="whitespace-normal break-words">{{ $registro->descripcion ?? '—' }}</p>
                                 </td>
                                 <td class="px-4 py-3 text-gray-400 font-mono text-xs whitespace-nowrap">
                                     {{ $registro->ip ?? '—' }}
