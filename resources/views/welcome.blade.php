@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $clinica['nombre'] }} - {{ $clinica['slogan'] }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
+
 <body class="font-sans antialiased text-gray-800 bg-white">
 
     {{-- ============ HEADER / NAV ============ --}}
@@ -26,16 +28,16 @@
             <div class="hidden md:flex items-center gap-3">
                 @auth
                     <a href="{{ route('dashboard') }}"
-                       class="px-4 py-2 rounded-lg bg-clinic-blue text-white text-sm font-medium hover:bg-blue-600 transition">
+                        class="px-4 py-2 rounded-lg bg-clinic-blue text-white text-sm font-medium hover:bg-blue-600 transition">
                         Mi Panel
                     </a>
                 @else
                     <a href="{{ route('login') }}"
-                       class="px-4 py-2 rounded-lg text-gray-700 text-sm font-medium hover:bg-gray-100 transition">
+                        class="px-4 py-2 rounded-lg text-gray-700 text-sm font-medium hover:bg-gray-100 transition">
                         Iniciar sesión
                     </a>
                     <a href="{{ route('register') }}"
-                       class="px-4 py-2 rounded-lg bg-clinic-blue text-white text-sm font-medium hover:bg-blue-600 transition">
+                        class="px-4 py-2 rounded-lg bg-clinic-blue text-white text-sm font-medium hover:bg-blue-600 transition">
                         Registrarse
                     </a>
                 @endauth
@@ -50,24 +52,28 @@
 
         {{-- Menú móvil desplegable --}}
         <div x-show="open" x-cloak class="md:hidden border-t border-gray-100 bg-white px-4 py-4 space-y-3">
-            <a href="#especialidades" @click="open = false" class="block text-sm font-medium text-gray-600 hover:text-clinic-blue">Especialidades</a>
-            <a href="#equipo" @click="open = false" class="block text-sm font-medium text-gray-600 hover:text-clinic-blue">Equipo Médico</a>
-            <a href="#nosotros" @click="open = false" class="block text-sm font-medium text-gray-600 hover:text-clinic-blue">Nosotros</a>
-            <a href="#contacto" @click="open = false" class="block text-sm font-medium text-gray-600 hover:text-clinic-blue">Contacto</a>
+            <a href="#especialidades" @click="open = false"
+                class="block text-sm font-medium text-gray-600 hover:text-clinic-blue">Especialidades</a>
+            <a href="#equipo" @click="open = false"
+                class="block text-sm font-medium text-gray-600 hover:text-clinic-blue">Equipo Médico</a>
+            <a href="#nosotros" @click="open = false"
+                class="block text-sm font-medium text-gray-600 hover:text-clinic-blue">Nosotros</a>
+            <a href="#contacto" @click="open = false"
+                class="block text-sm font-medium text-gray-600 hover:text-clinic-blue">Contacto</a>
 
             <div class="pt-3 border-t border-gray-100 flex flex-col gap-2">
                 @auth
                     <a href="{{ route('dashboard') }}"
-                       class="text-center px-4 py-2 rounded-lg bg-clinic-blue text-white text-sm font-medium">
+                        class="text-center px-4 py-2 rounded-lg bg-clinic-blue text-white text-sm font-medium">
                         Mi Panel
                     </a>
                 @else
                     <a href="{{ route('login') }}"
-                       class="text-center px-4 py-2 rounded-lg text-gray-700 text-sm font-medium bg-gray-100">
+                        class="text-center px-4 py-2 rounded-lg text-gray-700 text-sm font-medium bg-gray-100">
                         Iniciar sesión
                     </a>
                     <a href="{{ route('register') }}"
-                       class="text-center px-4 py-2 rounded-lg bg-clinic-blue text-white text-sm font-medium">
+                        class="text-center px-4 py-2 rounded-lg bg-clinic-blue text-white text-sm font-medium">
                         Registrarse
                     </a>
                 @endauth
@@ -79,7 +85,8 @@
     <section class="relative overflow-hidden bg-gradient-to-br from-blue-50 via-white to-green-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-10 grid lg:grid-cols-2 gap-12 items-center">
             <div>
-                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-clinic-softgreen text-clinic-green text-sm font-medium mb-4">
+                <span
+                    class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-clinic-softgreen text-clinic-green text-sm font-medium mb-4">
                     <x-heroicon-o-shield-check class="w-4 h-4" />
                     Atención médica de confianza
                 </span>
@@ -91,17 +98,18 @@
                 </p>
                 <div class="mt-8 flex flex-wrap gap-4">
                     <a href="{{ route('register') }}"
-                       class="px-6 py-3 rounded-xl bg-clinic-blue text-white font-semibold shadow-lg shadow-blue-200 hover:bg-blue-600 transition">
+                        class="px-6 py-3 rounded-xl bg-clinic-blue text-white font-semibold shadow-lg shadow-blue-200 hover:bg-blue-600 transition">
                         Agendar mi cita
                     </a>
                     <a href="#especialidades"
-                       class="px-6 py-3 rounded-xl bg-white text-gray-700 font-semibold border border-gray-200 hover:bg-gray-50 transition">
+                        class="px-6 py-3 rounded-xl bg-white text-gray-700 font-semibold border border-gray-200 hover:bg-gray-50 transition">
                         Ver especialidades
                     </a>
                 </div>
             </div>
             <div class="relative">
-                <div class="aspect-square rounded-3xl bg-gradient-to-br from-clinic-blue to-clinic-sky flex items-center justify-center shadow-2xl">
+                <div
+                    class="aspect-square rounded-3xl bg-gradient-to-br from-clinic-blue to-clinic-sky flex items-center justify-center shadow-2xl">
                     <x-heroicon-o-heart class="w-40 h-40 text-white/90" />
                 </div>
             </div>
@@ -157,7 +165,20 @@
                     <div class="p-6 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition">
                         <div class="w-12 h-12 rounded-xl bg-clinic-softgreen flex items-center justify-center mb-4">
                             @php
-                                $iconComponent = 'heroicon-o-' . ($especialidad->icono ?? 'heart');
+                                $iconComponent = match ($especialidad->nombre) {
+                                    'Medicina General' => 'heroicon-o-heart',
+                                    'Pediatría' => 'heroicon-o-face-smile',
+                                    'Ginecología', 'Ginecología y Obstetricia' => 'heroicon-o-heart',
+                                    'Cardiología' => 'heroicon-o-heart',
+                                    'Dermatología' => 'heroicon-o-sparkles',
+                                    'Traumatología', 'Traumatología y Ortopedia' => 'heroicon-o-shield-check',
+                                    'Oftalmología' => 'heroicon-o-eye',
+                                    'Psicología' => 'heroicon-o-chat-bubble-left-right',
+                                    'Otorrinolaringología' => 'heroicon-o-speaker-wave',
+                                    'Medicina Interna' => 'heroicon-o-clipboard-document-list',
+                                    'Odontología' => 'heroicon-o-face-smile',
+                                    default => 'heroicon-o-heart',
+                                };
                             @endphp
                             <x-dynamic-component :component="$iconComponent" class="w-6 h-6 text-clinic-green" />
                         </div>
@@ -180,7 +201,8 @@
             <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 @foreach ($medicos as $medico)
                     <div class="text-center p-6 rounded-2xl bg-gray-50 border border-gray-100">
-                        <div class="w-20 h-20 mx-auto rounded-full bg-clinic-blue flex items-center justify-center mb-4">
+                        <div
+                            class="w-20 h-20 mx-auto rounded-full bg-clinic-blue flex items-center justify-center mb-4">
                             <span class="text-white text-2xl font-bold">
                                 {{ substr($medico->nombres, 0, 1) }}{{ substr($medico->apellidos, 0, 1) }}
                             </span>
@@ -233,4 +255,5 @@
     </footer>
 
 </body>
+
 </html>

@@ -26,7 +26,7 @@
                 @else
                     <div class="divide-y divide-gray-100">
                         @foreach ($citasPendientes as $cita)
-                            @foreach ($citasPendientes as $cita)
+                            
                                 @php
                                     $pagoPendiente = $cita->pagos
                                         ->whereIn('estado', ['pendiente', 'rechazado'])
@@ -247,7 +247,7 @@
                                         @endif
                                     </div>
                                 </div>
-                            @endforeach
+                            
                         @endforeach
                     </div>
                 @endif

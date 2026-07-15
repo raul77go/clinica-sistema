@@ -69,7 +69,7 @@ class EspecialidadSeeder extends Seeder
         ];
 
         foreach ($especialidades as $especialidad) {
-            Especialidad::firstOrCreate(
+            Especialidad::updateOrCreate(
                 ['nombre' => $especialidad['nombre']],
                 $especialidad + ['activo' => true]
             );
