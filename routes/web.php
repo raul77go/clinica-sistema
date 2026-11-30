@@ -34,6 +34,15 @@ Route::middleware('auth')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
+| Notificaciones (todos los roles)
+|--------------------------------------------------------------------------
+*/
+Route::middleware('auth')->group(function () {
+    Route::patch('/notificaciones/leidas', [\App\Http\Controllers\NotificacionController::class, 'marcarLeidas'])->name('notificaciones.leidas');
+});
+
+/*
+|--------------------------------------------------------------------------
 | MÓDULO ADMINISTRADOR
 |--------------------------------------------------------------------------
 */
