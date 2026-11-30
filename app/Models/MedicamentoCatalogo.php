@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+#[ObservedBy([MedicamentoObserver::class])]
 class MedicamentoCatalogo extends Model
 {
     use HasFactory;
