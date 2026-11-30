@@ -245,7 +245,8 @@ class ReporteController extends Controller
                 ->sum('monto');
 
             // Tiempo promedio de espera (días entre created_at de cita y fecha de cita)
-            $tiempoPromedio = $atendidas->avg(fn($c) =>
+            $tiempoPromedio = $atendidas->avg(
+                fn($c) =>
                 Carbon::parse($c->created_at)->diffInDays(Carbon::parse($c->fecha))
             );
 
@@ -402,7 +403,8 @@ class ReporteController extends Controller
         $porEstado = $canceladas->groupBy('estado')->map->count();
 
         // Anticipación de cancelación (días entre creación y fecha de cita)
-        $anticipacion = $canceladas->where('estado', 'cancelada')->map(fn($c) =>
+        $anticipacion = $canceladas->where('estado', 'cancelada')->map(
+            fn($c) =>
             Carbon::parse($c->created_at)->diffInDays(Carbon::parse($c->fecha))
         );
 
@@ -491,7 +493,8 @@ class ReporteController extends Controller
             'anio' => 'Y',
         };
 
-        $agrupado = $coleccion->groupBy(fn($item) =>
+        $agrupado = $coleccion->groupBy(
+            fn($item) =>
             Carbon::parse($item->$campo)->format($formato)
         )->map->count();
 
@@ -510,7 +513,8 @@ class ReporteController extends Controller
             'anio' => 'Y',
         };
 
-        $agrupado = $coleccion->groupBy(fn($item) =>
+        $agrupado = $coleccion->groupBy(
+            fn($item) =>
             Carbon::parse($item->$campo)->format($formato)
         )->map(fn($g) => round($g->sum('monto'), 2));
 
@@ -526,10 +530,12 @@ class ReporteController extends Controller
         return $index !== false ? $tendencia['data'][$index] : 0;
     }
 
-    public function exportarPdf(Request $request): mixed
+    public function exportarPdf(Request $request)
     {
         $modulo = $request->modulo ?? 'citas';
+
         $desde = $request->desde ?? now()->startOfMonth()->toDateString();
+
         $hasta = $request->hasta ?? now()->toDateString();
 
         $datosResponse = $this->datos(new Request([
@@ -541,9 +547,19 @@ class ReporteController extends Controller
 
         $datos = json_decode($datosResponse->getContent(), true);
 
-        $pdf = Pdf::loadView('admin.reportes.pdf', compact('datos', 'modulo', 'desde', 'hasta'))
-            ->setPaper('a4', 'landscape');
+        $graficos = $request->graficos ?? [];
 
-        return $pdf->stream("reporte-{$modulo}-{$desde}-{$hasta}.pdf");
+        $pdf = Pdf::loadView(
+            'admin.reportes.pdf',
+            compact(
+                'datos',
+                'modulo',
+                'desde',
+                'hasta',
+                'graficos'
+            )
+        )->setPaper('a4', 'landscape');
+
+        return $pdf->stream("reporte.pdf");
     }
 }

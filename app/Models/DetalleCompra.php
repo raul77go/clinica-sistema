@@ -30,6 +30,11 @@ class DetalleCompra extends Model
         ];
     }
 
+    public function lote()
+    {
+        return $this->belongsTo(MedicamentoLote::class, 'lote_id');
+    }
+
     public function compra()
     {
         return $this->belongsTo(CompraMedicamento::class, 'compra_id');
