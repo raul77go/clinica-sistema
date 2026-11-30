@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Paciente;
 
 use App\Http\Controllers\Controller;
-use App\Models\Auditoria;
 use App\Models\Cita;
 use App\Models\Configuracion;
 use App\Models\Especialidad;
@@ -144,8 +143,6 @@ class CitaController extends Controller
 
             $cita->update(['estado' => 'confirmada']);
 
-            Auditoria::registrar('crear', 'citas', "Cita #{$cita->id} confirmada automáticamente con crédito");
-
             return redirect()->route('paciente.citas.index')
                 ->with('success', 'Cita confirmada automáticamente usando tu crédito disponible.');
         }
@@ -163,15 +160,11 @@ class CitaController extends Controller
                 'comprobante' => $path,
             ]);
 
-            Auditoria::registrar('crear', 'citas', "Cita #{$cita->id} solicitada con comprobante QR pendiente de verificación");
-
             return redirect()->route('paciente.citas.index')
                 ->with('success', 'Cita solicitada. Tu comprobante fue enviado. La recepción verificará el pago y confirmará tu cita en breve.');
         }
 
         // Sin pago (se paga en ventanilla)
-        Auditoria::registrar('crear', 'citas', "Cita #{$cita->id} solicitada por paciente {$paciente->nombre_completo}");
-
         return redirect()->route('paciente.citas.index')
             ->with('success', 'Cita solicitada. Puedes pagar en ventanilla o subir tu comprobante desde Mis Pagos.');
     }
@@ -212,8 +205,6 @@ class CitaController extends Controller
 
             return back()->with('success', "Cita cancelada. Se acreditaron Bs. {$pagoConfirmado->monto} a tu cuenta como crédito válido por 30 días.");
         }
-
-        Auditoria::registrar('cancelar', 'citas', "Cita #{$cita->id} cancelada por el paciente");
 
         return back()->with('success', 'Cita cancelada correctamente.');
     }

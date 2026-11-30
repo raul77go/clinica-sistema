@@ -80,7 +80,7 @@ class CitaController extends Controller
                 ->with('error', 'El horario seleccionado ya no está disponible.');
         }
 
-        $cita = Cita::create([
+        Cita::create([
             'paciente_id' => $data['paciente_id'],
             'medico_id' => $data['medico_id'],
             'especialidad_id' => $data['especialidad_id'],
@@ -91,8 +91,6 @@ class CitaController extends Controller
             'motivo' => $data['motivo'] ?? null,
             'creado_por' => Auth::id(),
         ]);
-        $cita->load('paciente');
-        Auditoria::registrar('crear', 'citas', "Cita #{$cita->id} agendada por recepción para {$cita->paciente->nombres} {$cita->paciente->apellidos} (CI: {$cita->paciente->ci})");
 
         return redirect()->route('recepcion.citas.index')
             ->with('success', 'Cita agendada correctamente.');
@@ -135,8 +133,6 @@ class CitaController extends Controller
 
         $cita->update($data);
 
-        Auditoria::registrar('actualizar', 'citas', "Cita #{$cita->id} reprogramada por recepción");
-
         return redirect()->route('recepcion.citas.index')
             ->with('success', 'Cita reprogramada correctamente.');
     }
@@ -148,8 +144,6 @@ class CitaController extends Controller
         }
 
         $cita->update(['estado' => 'confirmada']);
-
-        Auditoria::registrar('confirmar', 'citas', "Cita #{$cita->id} confirmada por recepción");
 
         return back()->with('success', 'Cita confirmada.');
     }
@@ -164,8 +158,6 @@ class CitaController extends Controller
             'estado' => 'cancelada',
             'notas_cancelacion' => $request->notas_cancelacion ?? 'Cancelada por recepción.',
         ]);
-
-        Auditoria::registrar('cancelar', 'citas', "Cita #{$cita->id} cancelada por recepción");
 
         return back()->with('success', 'Cita cancelada.');
     }
@@ -193,8 +185,6 @@ class CitaController extends Controller
                 "Crédito de Bs. {$pagoConfirmado->monto} asignado a paciente #{$paciente->id} por no-show en cita #{$cita->id}"
             );
         }
-
-        Auditoria::registrar('no_asistio', 'citas', "Cita #{$cita->id} marcada como no asistió");
 
         return back()->with('success', 'Cita marcada como no asistió.');
     }
@@ -243,8 +233,6 @@ class CitaController extends Controller
         }
 
         $cita->delete();
-
-        Auditoria::registrar('eliminar', 'citas', "Cita #{$cita->id} eliminada por recepción");
 
         return redirect()->route('recepcion.citas.index')
             ->with('success', 'Cita eliminada.');

@@ -158,8 +158,6 @@ class ConsultaController extends Controller
             );
         }
 
-        Auditoria::registrar('no_asistio', 'citas', "Cita #{$cita->id} marcada como no asistió por el médico");
-
         return redirect()->route('medico.agenda.index')
             ->with('success', 'Cita marcada como no asistió.');
     }
