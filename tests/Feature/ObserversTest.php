@@ -7,7 +7,6 @@ use App\Models\Cita;
 use App\Models\Consulta;
 use App\Models\DetalleCompra;
 use App\Models\Especialidad;
-use App\Models\Medicamento;
 use App\Models\MedicamentoCatalogo;
 use App\Models\MedicamentoLote;
 use App\Models\Medico;
@@ -288,6 +287,59 @@ class ObserversTest extends TestCase
         $this->assertAuditoria([]);
     }
 
+    public function test_compra_de_medicamento_nuevo_se_registra(): void
+    {
+        $this->actingAs($this->farmaceutico)
+            ->post(route('farmacia.compras.store'), [
+                'proveedor' => 'Proveedor',
+                'fecha_compra' => today()->toDateString(),
+                'items' => [[
+                    'nombre' => 'Nuevo',
+                    'unidad' => 'tabletas',
+                    'precio_compra' => 1,
+                    'precio_venta' => 2,
+                    'stock_minimo' => 10,
+                    'cantidad' => 50,
+                ]],
+            ])
+            ->assertSessionHas('success');
+
+        $medicamento = MedicamentoCatalogo::sole();
+        $this->assertSame(0, DB::table('medicamentos')->count());
+        $this->assertSame(50, $medicamento->stock_total);
+        $this->assertTrue(DetalleCompra::sole()->medicamento->is($medicamento));
+        $this->assertAuditoria(['crear', 'crear']); // medicamento y resumen de la compra
+    }
+
+    public function test_pantalla_de_despacho_muestra_los_lotes_del_medicamento_recetado(): void
+    {
+        $this->crearLote($this->crearMedicamento('Ácido Fólico'), 465);
+        $recetado = MedicamentoCatalogo::create([
+            'nombre' => 'Ácido Fólico',
+            'concentracion' => '1mg',
+            'unidad' => 'tabletas',
+            'activo' => true,
+        ]);
+        $lote = $this->crearLote($recetado, 8);
+
+        $consulta = Consulta::create(['cita_id' => $this->crearCita()->id]);
+        $receta = Receta::create([
+            'consulta_id' => $consulta->id,
+            'medico_id' => $this->medico->id,
+            'fecha_emision' => today(),
+        ]);
+        $detalle = $receta->detalles()->create([
+            'medicamento_id' => $recetado->id,
+            'dosis' => '1 al día',
+            'cantidad_prescrita' => 20,
+        ]);
+
+        $this->actingAs($this->farmaceutico)
+            ->get(route('farmacia.despacho.show', $receta))
+            ->assertOk()
+            ->assertViewHas('lotesDisponibles', fn (array $lotes) => $lotes[$detalle->id]->modelKeys() === [$lote->id]);
+    }
+
     public function test_crear_editar_y_eliminar_medicamento_auditan_una_vez(): void
     {
         $medicamento = $this->crearMedicamento();
@@ -387,20 +439,13 @@ class ObserversTest extends TestCase
 
     private function crearMedicamento(string $nombre = 'Paracetamol'): MedicamentoCatalogo
     {
-        // detalle_ventas todavía apunta a la tabla antigua: se crea allí el mismo ID
-        $antiguo = Medicamento::create(['nombre' => $nombre]);
-
-        $medicamento = new MedicamentoCatalogo([
+        return MedicamentoCatalogo::create([
             'nombre' => $nombre,
             'unidad' => 'tabletas',
             'precio_venta' => 2,
             'stock_minimo' => 10,
             'activo' => true,
         ]);
-        $medicamento->id = $antiguo->id;
-        $medicamento->save();
-
-        return $medicamento;
     }
 
     private function crearLote(MedicamentoCatalogo $medicamento, int $stock, ?string $vence = null): MedicamentoLote
