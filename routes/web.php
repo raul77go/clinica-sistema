@@ -34,6 +34,15 @@ Route::middleware('auth')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
+| Notificaciones (todos los roles)
+|--------------------------------------------------------------------------
+*/
+Route::middleware('auth')->group(function () {
+    Route::patch('/notificaciones/leidas', [\App\Http\Controllers\NotificacionController::class, 'marcarLeidas'])->name('notificaciones.leidas');
+});
+
+/*
+|--------------------------------------------------------------------------
 | MÓDULO ADMINISTRADOR
 |--------------------------------------------------------------------------
 */
@@ -57,8 +66,9 @@ Route::middleware(['auth', 'role:administrador'])
         // Reportes
         Route::get('/reportes', [\App\Http\Controllers\Admin\ReporteController::class, 'index'])->name('reportes.index');
         Route::get('/reportes/datos', [\App\Http\Controllers\Admin\ReporteController::class, 'datos'])->name('reportes.citas');
-        Route::get('/reportes/exportar-pdf', [\App\Http\Controllers\Admin\ReporteController::class, 'exportarPdf'])->name('reportes.exportar-pdf');
-
+        Route::post('/reportes/exportar-pdf', [\App\Http\Controllers\Admin\ReporteController::class, 'exportarPdf'])
+            ->name('reportes.exportar-pdf');
+            
         // Auditoría
         Route::get('/auditoria', [\App\Http\Controllers\Admin\AuditoriaController::class, 'index'])->name('auditoria.index');
 

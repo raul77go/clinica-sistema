@@ -58,13 +58,12 @@ class CompraController extends Controller
                 'proveedor' => $request->proveedor,
                 'numero_factura' => $request->numero_factura,
                 'fecha_compra' => $request->fecha_compra,
-                'total' => 0, // se actualiza al final
+                'total' => 0,
                 'registrado_por' => Auth::id(),
                 'observaciones' => $request->observaciones,
             ]);
 
             foreach ($request->items as $item) {
-                // Buscar o crear en el catálogo
                 $catalogo = MedicamentoCatalogo::firstOrCreate(
                     [
                         'nombre' => $item['nombre'],
@@ -79,51 +78,31 @@ class CompraController extends Controller
                     ]
                 );
 
-                // Actualizar precio de venta si cambió
                 if ($catalogo->precio_venta != $item['precio_venta']) {
                     $catalogo->update(['precio_venta' => $item['precio_venta']]);
                 }
 
-                // Verificar si ya existe un lote con la misma fecha de vencimiento
-                $loteExistente = null;
-                if (! empty($item['fecha_vencimiento'])) {
-                    $loteExistente = MedicamentoLote::where('catalogo_id', $catalogo->id)
-                        ->where('fecha_vencimiento', $item['fecha_vencimiento'])
-                        ->where('activo', true)
-                        ->first();
-                }
+                $subtotal = $item['cantidad'] * $item['precio_compra'];
 
-                if ($loteExistente) {
-                    // Mismo lote: sumar stock
-                    $loteExistente->stock_inicial += $item['cantidad'];
-                    $loteExistente->stock_disponible += $item['cantidad'];
-                    $loteExistente->save();
-                    $subtotal = $item['cantidad'] * $item['precio_compra'];
-                } else {
-                    // Lote nuevo: crear registro separado (FIFO)
-                    $subtotal = $item['cantidad'] * $item['precio_compra'];
-
-                    MedicamentoLote::create([
-                        'catalogo_id' => $catalogo->id,
-                        'compra_id' => $compra->id,
-                        'numero_lote' => $item['numero_lote'] ?? null,
-                        'stock_inicial' => $item['cantidad'],
-                        'stock_disponible' => $item['cantidad'],
-                        'precio_compra' => $item['precio_compra'],
-                        'fecha_vencimiento' => $item['fecha_vencimiento'] ?? null,
-                        'activo' => true,
-                    ]);
-                }
+                MedicamentoLote::create([
+                    'catalogo_id' => $catalogo->id,
+                    'compra_id' => $compra->id,
+                    'numero_lote' => $item['numero_lote'] ?? null,
+                    'stock_inicial' => $item['cantidad'],
+                    'stock_disponible' => $item['cantidad'],
+                    'precio_compra' => $item['precio_compra'],
+                    'fecha_vencimiento' => $item['fecha_vencimiento'] ?? null,
+                    'activo' => true,
+                ]);
 
                 $total += $subtotal;
 
-                // Registrar detalle de compra (para historial contable)
                 \App\Models\DetalleCompra::create([
                     'compra_id' => $compra->id,
                     'medicamento_id' => $catalogo->id,
                     'cantidad' => $item['cantidad'],
                     'precio_unitario' => $item['precio_compra'],
-                    'subtotal' => $item['cantidad'] * $item['precio_compra'],
+                    'subtotal' => $subtotal,
                     'fecha_vencimiento' => $item['fecha_vencimiento'] ?? null,
                 ]);
             }
@@ -131,7 +110,8 @@ class CompraController extends Controller
             $compra->update(['total' => $total]);
 
             Auditoria::registrar(
-                'crear', 'compras',
+                'crear',
+                'compras',
                 "Compra #{$compra->numero_factura} registrada. Proveedor: {$compra->proveedor}. Total: Bs. {$total}"
             );
         });

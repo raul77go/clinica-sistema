@@ -16,8 +16,13 @@ class CajaController extends Controller
 {
     public function index(Request $request): View
     {
-        // Citas atendidas O confirmadas con pago pendiente/sin pago
-        $citasPendientes = Cita::with(['paciente', 'medico', 'especialidad', 'pagos'])
+        $tab = $request->get('tab', 'pendientes');
+
+        // --- Filtros del tab "Por cobrar" ---
+        $desdePendientes = $request->get('desde_pendientes');
+        $hastaPendientes = $request->get('hasta_pendientes');
+
+        $citasPendientesQuery = Cita::with(['paciente', 'medico', 'especialidad', 'pagos'])
             ->whereIn('estado', ['atendida', 'confirmada', 'pendiente'])
             ->where(function ($q) {
                 $q->whereDoesntHave('pagos')
@@ -26,18 +31,43 @@ class CajaController extends Controller
                         fn($p) =>
                         $p->whereIn('estado', ['pendiente', 'rechazado'])
                     );
-            })
-            ->orderByDesc('fecha')
-            ->get();
+            });
 
-        // Pagos confirmados hoy
-        $pagosHoy = Pago::with(['pagable.paciente', 'pagable.especialidad', 'confirmadoPor'])
+        if ($desdePendientes) {
+            $citasPendientesQuery->whereDate('fecha', '>=', $desdePendientes);
+        }
+        if ($hastaPendientes) {
+            $citasPendientesQuery->whereDate('fecha', '<=', $hastaPendientes);
+        }
+
+        $citasPendientes = $citasPendientesQuery->orderByDesc('fecha')->get();
+
+        // --- Filtros del tab "Historial de cobros" ---
+        $desde = $request->get('desde', today()->toDateString());
+        $hasta = $request->get('hasta', today()->toDateString());
+        $metodo = $request->get('metodo');
+        $estadoFiltro = $request->get('estado_pago', 'pagado');
+
+        $historialQuery = Pago::with(['pagable.paciente', 'pagable.especialidad', 'confirmadoPor'])
             ->where('pagable_type', Cita::class)
+            ->whereDate('confirmado_en', '>=', $desde)
+            ->whereDate('confirmado_en', '<=', $hasta);
+
+        if ($estadoFiltro) {
+            $historialQuery->where('estado', $estadoFiltro);
+        }
+        if ($metodo) {
+            $historialQuery->where('metodo', $metodo);
+        }
+
+        $totalFiltrado = (clone $historialQuery)->sum('monto');
+        $historial = $historialQuery->orderByDesc('confirmado_en')->paginate(20)->withQueryString();
+
+        // --- Resumen del día (siempre hoy, sin importar filtros ni tab activo) ---
+        $pagosHoy = Pago::where('pagable_type', Cita::class)
             ->where('estado', 'pagado')
             ->whereDate('confirmado_en', today())
-            ->orderByDesc('confirmado_en')
             ->get();
-
         $totalHoy = $pagosHoy->sum('monto');
 
         $qrImagen = Configuracion::obtener('qr_imagen');
@@ -48,7 +78,16 @@ class CajaController extends Controller
         ];
 
         return view('recepcion.caja.index', compact(
+            'tab',
             'citasPendientes',
+            'desdePendientes',
+            'hastaPendientes',
+            'historial',
+            'totalFiltrado',
+            'desde',
+            'hasta',
+            'metodo',
+            'estadoFiltro',
             'pagosHoy',
             'totalHoy',
             'qrImagen',

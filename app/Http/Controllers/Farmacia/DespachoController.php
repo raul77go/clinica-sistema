@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Farmacia;
 use App\Http\Controllers\Controller;
 use App\Models\Auditoria;
 use App\Models\DetalleVenta;
-use App\Models\MedicamentoCatalogo;
 use App\Models\MedicamentoLote;
 use App\Models\Receta;
 use App\Models\VentaMedicamento;
@@ -53,19 +52,13 @@ class DespachoController extends Controller
             'detalles.medicamento',
         ]);
 
-        // Para cada medicamento de la receta, buscar lotes disponibles (FIFO)
+        // Para cada medicamento de la receta, buscar lotes disponibles (FIFO).
+        // Se busca por ID, igual que al entregar: puede haber nombres repetidos.
         $lotesDisponibles = [];
         foreach ($receta->detalles as $detalle) {
-            $catalogo = MedicamentoCatalogo::where('nombre', 'like', '%' . $detalle->medicamento->nombre . '%')
-                ->first();
-
-            if ($catalogo) {
-                $lotesDisponibles[$detalle->id] = MedicamentoLote::where('catalogo_id', $catalogo->id)
-                    ->disponibles()
-                    ->get();
-            } else {
-                $lotesDisponibles[$detalle->id] = collect();
-            }
+            $lotesDisponibles[$detalle->id] = MedicamentoLote::where('catalogo_id', $detalle->medicamento_id)
+                ->disponibles()
+                ->get();
         }
 
         return view('farmacia.despacho.show', compact('receta', 'lotesDisponibles'));

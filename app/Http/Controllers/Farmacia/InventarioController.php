@@ -95,11 +95,14 @@ class InventarioController extends Controller
         }
 
         DB::transaction(function () use ($request, $loteOrigen, $loteDestino) {
-            // Devolver stock al lote origen (el que debió usarse en FIFO)
-            $loteOrigen->increment('stock_disponible', $request->cantidad);
+            // Se descuenta antes de devolver para que el total no suba a mitad del
+            // ajuste y el observer de lotes no detecte un cruce de stock falso.
 
             // Descontar del lote destino (el que se usó incorrectamente)
             $loteDestino->decrement('stock_disponible', $request->cantidad);
+
+            // Devolver stock al lote origen (el que debió usarse en FIFO)
+            $loteOrigen->increment('stock_disponible', $request->cantidad);
 
             // Registrar el ajuste
             DB::table('ajustes_lote')->insert([

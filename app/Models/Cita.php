@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
+use App\Observers\CitaObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+#[ObservedBy([CitaObserver::class])]
 class Cita extends Model
 {
     use HasFactory;

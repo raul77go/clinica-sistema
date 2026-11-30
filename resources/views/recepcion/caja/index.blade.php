@@ -6,27 +6,71 @@
         </div>
     </x-slot>
 
+    {{-- Pestañas --}}
+    <div class="flex gap-2 mb-4 border-b border-gray-200">
+        <a href="{{ route('recepcion.caja.index', ['tab' => 'pendientes']) }}"
+            class="px-4 py-2 text-sm font-medium border-b-2 -mb-px transition
+                {{ $tab === 'pendientes' ? 'border-clinic-blue text-clinic-blue' : 'border-transparent text-gray-500 hover:text-gray-700' }}">
+            Por cobrar
+            <span class="ml-1 text-xs bg-amber-100 text-amber-600 font-medium px-1.5 py-0.5 rounded-full">
+                {{ $citasPendientes->count() }}
+            </span>
+        </a>
+        <a href="{{ route('recepcion.caja.index', ['tab' => 'historial']) }}"
+            class="px-4 py-2 text-sm font-medium border-b-2 -mb-px transition
+                {{ $tab === 'historial' ? 'border-clinic-blue text-clinic-blue' : 'border-transparent text-gray-500 hover:text-gray-700' }}">
+            Historial de cobros
+        </a>
+    </div>
+
     <div class="grid lg:grid-cols-3 gap-4">
         <div class="lg:col-span-2 space-y-4">
 
-            {{-- Citas pendientes de cobro --}}
-            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-                <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-                    <h2 class="font-bold text-gray-800">Consultas pendientes de cobro</h2>
-                    <span class="text-xs bg-amber-100 text-amber-600 font-medium px-2 py-1 rounded-full">
-                        {{ $citasPendientes->count() }} pendiente(s)
-                    </span>
+            @if ($tab === 'pendientes')
+                {{-- Filtro por fecha --}}
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+                    <form method="GET" action="{{ route('recepcion.caja.index') }}" class="flex flex-wrap items-end gap-3">
+                        <input type="hidden" name="tab" value="pendientes" />
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Desde</label>
+                            <input type="date" name="desde_pendientes" value="{{ $desdePendientes }}"
+                                class="rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Hasta</label>
+                            <input type="date" name="hasta_pendientes" value="{{ $hastaPendientes }}"
+                                class="rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue" />
+                        </div>
+                        <button type="submit"
+                            class="px-4 py-2 rounded-lg bg-clinic-blue text-white text-sm font-medium hover:bg-blue-600 transition">
+                            Filtrar
+                        </button>
+                        @if ($desdePendientes || $hastaPendientes)
+                            <a href="{{ route('recepcion.caja.index', ['tab' => 'pendientes']) }}"
+                                class="px-4 py-2 rounded-lg bg-gray-100 text-gray-600 text-sm hover:bg-gray-200 transition">
+                                Limpiar
+                            </a>
+                        @endif
+                    </form>
                 </div>
 
-                @if ($citasPendientes->isEmpty())
-                    <div class="p-8 text-center text-gray-400">
-                        <x-heroicon-o-banknotes class="w-10 h-10 mx-auto mb-2" />
-                        <p class="text-sm">No hay consultas pendientes de cobro.</p>
+                {{-- Citas pendientes de cobro --}}
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+                        <h2 class="font-bold text-gray-800">Consultas pendientes de cobro</h2>
+                        <span class="text-xs bg-amber-100 text-amber-600 font-medium px-2 py-1 rounded-full">
+                            {{ $citasPendientes->count() }} pendiente(s)
+                        </span>
                     </div>
-                @else
-                    <div class="divide-y divide-gray-100">
-                        @foreach ($citasPendientes as $cita)
-                            
+
+                    @if ($citasPendientes->isEmpty())
+                        <div class="p-8 text-center text-gray-400">
+                            <x-heroicon-o-banknotes class="w-10 h-10 mx-auto mb-2" />
+                            <p class="text-sm">No hay consultas pendientes de cobro.</p>
+                        </div>
+                    @else
+                        <div class="divide-y divide-gray-100">
+                            @foreach ($citasPendientes as $cita)
                                 @php
                                     $pagoPendiente = $cita->pagos
                                         ->whereIn('estado', ['pendiente', 'rechazado'])
@@ -45,7 +89,6 @@
                                                 {{ $cita->medico->nombre_completo }} ·
                                                 {{ $cita->fecha->format('d/m/Y') }}
                                             </p>
-                                            {{-- Badge estado de pago --}}
                                             @if ($pagoPendiente && $tieneComprobante)
                                                 <span
                                                     class="inline-flex items-center gap-1 mt-1 text-xs font-medium text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">
@@ -74,7 +117,6 @@
                                             <p class="text-xl font-bold text-gray-900">
                                                 Bs. {{ number_format($cita->especialidad->precio_base, 2) }}
                                             </p>
-                                            {{-- Ver comprobante --}}
                                             @if ($tieneComprobante)
                                                 <a href="{{ asset('storage/' . $pagoPendiente->comprobante) }}"
                                                     target="_blank"
@@ -90,7 +132,6 @@
                                         </div>
                                     </div>
 
-                                    {{-- Vista previa del comprobante --}}
                                     @if ($tieneComprobante)
                                         <div class="mt-3 p-3 bg-amber-50 border border-amber-100 rounded-xl">
                                             <p class="text-xs font-bold text-amber-700 mb-2 flex items-center gap-1">
@@ -121,11 +162,8 @@
                                         </div>
                                     @endif
 
-                                    {{-- Formulario de cobro/confirmación --}}
                                     <div x-show="abierto" x-cloak class="mt-4 border-t border-gray-100 pt-4 space-y-3">
-
                                         @if ($tieneComprobante)
-                                            {{-- Si hay comprobante: confirmar o rechazar directamente --}}
                                             <p class="text-sm text-gray-600">
                                                 Verifica el comprobante y confirma o rechaza el pago:
                                             </p>
@@ -157,7 +195,6 @@
                                                 </button>
                                             </div>
                                         @else
-                                            {{-- Sin comprobante: cobro normal --}}
                                             <div class="flex gap-3">
                                                 <button type="button" @click="metodo = 'efectivo'"
                                                     :class="metodo === 'efectivo' ? 'bg-clinic-blue text-white' :
@@ -247,17 +284,130 @@
                                         @endif
                                     </div>
                                 </div>
-                            
-                        @endforeach
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            @else
+                {{-- TAB: Historial de cobros --}}
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+                    <form method="GET" action="{{ route('recepcion.caja.index') }}" class="flex flex-wrap items-end gap-3">
+                        <input type="hidden" name="tab" value="historial" />
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Desde</label>
+                            <input type="date" name="desde" value="{{ $desde }}"
+                                class="rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Hasta</label>
+                            <input type="date" name="hasta" value="{{ $hasta }}"
+                                class="rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Método</label>
+                            <select name="metodo"
+                                class="rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue">
+                                <option value="">Todos</option>
+                                <option value="efectivo" @selected($metodo === 'efectivo')>Efectivo</option>
+                                <option value="qr" @selected($metodo === 'qr')>QR</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Estado</label>
+                            <select name="estado_pago"
+                                class="rounded-lg border-gray-300 text-sm focus:border-clinic-blue focus:ring-clinic-blue">
+                                <option value="">Todos</option>
+                                <option value="pagado" @selected($estadoFiltro === 'pagado')>Pagado</option>
+                                <option value="pendiente" @selected($estadoFiltro === 'pendiente')>Pendiente</option>
+                                <option value="rechazado" @selected($estadoFiltro === 'rechazado')>Rechazado</option>
+                            </select>
+                        </div>
+                        <button type="submit"
+                            class="px-4 py-2 rounded-lg bg-clinic-blue text-white text-sm font-medium hover:bg-blue-600 transition">
+                            Filtrar
+                        </button>
+                        <a href="{{ route('recepcion.caja.index', ['tab' => 'historial']) }}"
+                            class="px-4 py-2 rounded-lg bg-gray-100 text-gray-600 text-sm hover:bg-gray-200 transition">
+                            Limpiar
+                        </a>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+                        <h2 class="font-bold text-gray-800">Historial de cobros</h2>
+                        <span class="text-sm font-bold text-clinic-green">
+                            Total: Bs. {{ number_format($totalFiltrado, 2) }}
+                        </span>
                     </div>
-                @endif
-            </div>
+
+                    @if ($historial->isEmpty())
+                        <div class="p-8 text-center text-gray-400">
+                            <x-heroicon-o-document-magnifying-glass class="w-10 h-10 mx-auto mb-2" />
+                            <p class="text-sm">No hay cobros para el filtro seleccionado.</p>
+                        </div>
+                    @else
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-50 text-gray-500 text-left">
+                                <tr>
+                                    <th class="px-4 py-3 font-medium">Paciente</th>
+                                    <th class="px-4 py-3 font-medium">Especialidad</th>
+                                    <th class="px-4 py-3 font-medium">Fecha</th>
+                                    <th class="px-4 py-3 font-medium">Método</th>
+                                    <th class="px-4 py-3 font-medium">Estado</th>
+                                    <th class="px-4 py-3 font-medium text-right">Monto</th>
+                                    <th class="px-4 py-3 font-medium text-right">Recibo</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                @foreach ($historial as $pago)
+                                    <tr>
+                                        <td class="px-4 py-3 font-medium text-gray-800">
+                                            {{ $pago->pagable?->paciente?->nombre_completo ?? '—' }}
+                                        </td>
+                                        <td class="px-4 py-3 text-gray-600">
+                                            {{ $pago->pagable?->especialidad?->nombre ?? '—' }}
+                                        </td>
+                                        <td class="px-4 py-3 text-gray-600">
+                                            {{ $pago->confirmado_en?->format('d/m/Y H:i') ?? '—' }}
+                                        </td>
+                                        <td class="px-4 py-3 text-gray-600">{{ $pago->metodo_label }}</td>
+                                        <td class="px-4 py-3">
+                                            <span
+                                                class="text-xs font-medium px-2 py-0.5 rounded-full
+                                                    {{ match($pago->estado) {
+                                                        'pagado' => 'bg-green-50 text-clinic-green',
+                                                        'rechazado' => 'bg-red-50 text-red-500',
+                                                        default => 'bg-amber-50 text-amber-600',
+                                                    } }}">
+                                                {{ ucfirst($pago->estado) }}
+                                            </span>
+                                        </td>
+                                        <td class="px-4 py-3 text-right font-bold text-gray-800">
+                                            Bs. {{ number_format($pago->monto, 2) }}
+                                        </td>
+                                        <td class="px-4 py-3 text-right">
+                                            @if ($pago->estado === 'pagado')
+                                                <a href="{{ route('recepcion.caja.recibo', $pago) }}" target="_blank"
+                                                    class="text-clinic-blue hover:text-blue-700" title="Imprimir recibo">
+                                                    <x-heroicon-o-printer class="w-4 h-4 inline" />
+                                                </a>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                        <div class="px-4 py-3 border-t border-gray-100">
+                            {{ $historial->links() }}
+                        </div>
+                    @endif
+                </div>
+            @endif
         </div>
 
-        {{-- Panel derecho --}}
+        {{-- Panel derecho: siempre visible en ambos tabs --}}
         <div class="space-y-4">
-
-            {{-- Resumen del día --}}
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
                 <h2 class="font-bold text-gray-800 mb-3">Resumen del día</h2>
                 <div class="text-center py-4">
@@ -267,52 +417,6 @@
                     <p class="text-sm text-gray-400 mt-1">{{ $pagosHoy->count() }} cobro(s) realizados</p>
                 </div>
             </div>
-
-            {{-- Historial del día --}}
-            @if ($pagosHoy->isNotEmpty())
-                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-                    <div class="px-5 py-4 border-b border-gray-100">
-                        <h2 class="font-bold text-gray-800 text-sm">Cobros de hoy</h2>
-                    </div>
-                    <div class="divide-y divide-gray-100">
-                        @foreach ($pagosHoy as $pago)
-                            <div class="px-4 py-3">
-                                <div class="flex items-center justify-between">
-                                    <div>
-                                        <p class="text-sm font-medium text-gray-800">
-                                            {{ $pago->pagable?->paciente?->nombre_completo ?? '—' }}
-                                        </p>
-                                        <p class="text-xs text-gray-400">
-                                            {{ $pago->pagable?->especialidad?->nombre ?? '—' }} ·
-                                            {{ $pago->metodo_label }} ·
-                                            {{ $pago->confirmado_en?->format('H:i') }}
-                                        </p>
-                                    </div>
-                                    <div class="flex items-center gap-2">
-                                        <span class="font-bold text-gray-800 text-sm">
-                                            Bs. {{ number_format($pago->monto, 2) }}
-                                        </span>
-                                        <a href="{{ route('recepcion.caja.recibo', $pago) }}" target="_blank"
-                                            class="text-clinic-blue hover:text-blue-700" title="Imprimir recibo">
-                                            <x-heroicon-o-printer class="w-4 h-4" />
-                                        </a>
-                                    </div>
-                                </div>
-
-                                @if ($pago->comprobante)
-                                    <div class="mt-1">
-                                        <a href="{{ asset('storage/' . $pago->comprobante) }}" target="_blank"
-                                            class="text-xs text-clinic-blue hover:underline flex items-center gap-1">
-                                            <x-heroicon-o-photo class="w-3 h-3" />
-                                            Ver comprobante QR
-                                        </a>
-                                    </div>
-                                @endif
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
         </div>
     </div>
 </x-app-layout>

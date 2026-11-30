@@ -3,18 +3,18 @@
 <head>
     <meta charset="utf-8">
     <style>
-        body { font-family: Arial, sans-serif; font-size: 11px; color: #333; margin: 0; padding: 15px; }
+        body { font-family: Arial, sans-serif; font-size: 10px; color: #333; margin: 0; padding: 15px; }
         .header { text-align: center; border-bottom: 2px solid #3B82F6; padding-bottom: 10px; margin-bottom: 12px; }
-        .header h1 { font-size: 14px; color: #1d4ed8; margin: 0 0 3px 0; }
-        .header p { margin: 2px 0; color: #666; font-size: 10px; }
-        .badge { background: #3B82F6; color: white; padding: 2px 8px; border-radius: 10px; font-size: 10px; display: inline-block; margin: 5px 0; }
+        .header h1 { font-size: 10px; color: #1d4ed8; margin: 0 0 3px 0; }
+        .header p { margin: 2px 0; color: #666; font-size: 9px; }
+        .badge { background: #3B82F6; color: white; padding: 2px 8px; border-radius: 10px; font-size: 8px; display: inline-block; margin: 5px 0; }
         .section { margin-bottom: 10px; }
-        .section-title { font-weight: bold; color: #1d4ed8; font-size: 10px; text-transform: uppercase; margin-bottom: 5px; border-bottom: 1px solid #e5e7eb; padding-bottom: 2px; }
+        .section-title { font-weight: bold; color: #1d4ed8; font-size: 8px; text-transform: uppercase; margin-bottom: 5px; border-bottom: 1px solid #e5e7eb; padding-bottom: 2px; }
         .row { display: flex; justify-content: space-between; margin-bottom: 3px; }
         .label { color: #666; }
         .detail-box { background: #eff6ff; border-radius: 6px; padding: 8px; margin: 8px 0; }
-        .total { font-weight: bold; font-size: 16px; text-align: center; color: #1d4ed8; margin-top: 12px; border-top: 2px solid #3B82F6; padding-top: 8px; }
-        .footer { text-align: center; color: #9ca3af; font-size: 9px; margin-top: 15px; border-top: 1px solid #e5e7eb; padding-top: 8px; }
+        .total { font-weight: bold; font-size: 10px; text-align: center; color: #1d4ed8; margin-top: 12px; border-top: 2px solid #3B82F6; padding-top: 8px; }
+        .footer { text-align: center; color: #9ca3af; font-size: 5px; margin-top: 15px; border-top: 1px solid #e5e7eb; padding-top: 8px; }
     </style>
 </head>
 <body>

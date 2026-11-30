@@ -90,8 +90,11 @@
 
             {{-- Header de página --}}
             @isset($header)
-                <header class="bg-white border-b border-gray-200 px-4 sm:px-6 py-4">
-                    {{ $header }}
+                <header class="bg-white border-b border-gray-200 px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+                    <div class="flex-1 min-w-0">
+                        {{ $header }}
+                    </div>
+                    @include('layouts.partials.campanita')
                 </header>
             @endisset
 

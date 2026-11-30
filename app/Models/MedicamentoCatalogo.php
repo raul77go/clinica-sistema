@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
+use App\Observers\MedicamentoObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+#[ObservedBy([MedicamentoObserver::class])]
 class MedicamentoCatalogo extends Model
 {
     use HasFactory;
