@@ -3,8 +3,8 @@
 namespace App\Notifications;
 
 use App\Models\Cita;
+use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class CitaConfirmada extends Notification
@@ -15,22 +15,19 @@ class CitaConfirmada extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['database'];
     }
 
-    public function toMail(object $notifiable): MailMessage
+    public function toArray(object $notifiable): array
     {
-        return (new MailMessage)
-            ->subject('✅ Cita Confirmada — ' . config('app.name'))
-            ->greeting('Hola, ' . $notifiable->name)
-            ->line('Tu cita ha sido **confirmada** exitosamente.')
-            ->line('**Especialidad:** ' . $this->cita->especialidad->nombre)
-            ->line('**Médico:** ' . $this->cita->medico->nombre_completo)
-            ->line('**Fecha:** ' . $this->cita->fecha->format('d/m/Y'))
-            ->line('**Hora:** ' . \Carbon\Carbon::parse($this->cita->hora_inicio)->format('H:i'))
-            ->line('Por favor, llega 10 minutos antes de tu cita.')
-            ->action('Ver mis citas', url('/paciente/citas'))
-            ->line('Si necesitas cancelar, hazlo con al menos 24 horas de anticipación.')
-            ->salutation('Saludos, ' . \App\Models\Configuracion::obtener('clinica_nombre'));
+        $fecha = $this->cita->fecha->format('d/m/Y');
+        $hora = Carbon::parse($this->cita->hora_inicio)->format('H:i');
+
+        return [
+            'titulo' => 'Cita confirmada',
+            'mensaje' => "Tu cita con {$this->cita->medico?->nombre_completo} el {$fecha} a las {$hora} fue confirmada.",
+            'icono' => 'heroicon-o-check-circle',
+            'cita_id' => $this->cita->id,
+        ];
     }
 }
